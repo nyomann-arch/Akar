@@ -7,6 +7,7 @@ import {
   type NeutralBranchUse,
   type StackEntry,
 } from './shared'
+import { classifyNetworkNode, extractNetworkMetadata, isNetworkNodeType } from './network'
 import type {
   NodeDraft,
   NodeType,
@@ -15,7 +16,7 @@ import type {
   ParseDraft,
 } from './types'
 
-type PlainNodeRecord = {
+export type PlainNodeRecord = {
   node: NodeDraft
   decisionCandidate: boolean
 }
@@ -32,7 +33,8 @@ function inferPlainType(label: string): NodeType {
   if (/sensor|input|deteksi|baca|kamera|scan|barcode|masukkan/.test(value)) return 'input'
   if (/servo|kirim|tampilkan|lihat|unduh|simpan|hapus|aktifkan|nonaktifkan|jalankan|validasi|hitung|masuk|keluar|buka|tutup/.test(value)) return 'action'
   if (/output|hasil|pesan|error|notif|laporan|ringkasan|struk|receipt/.test(value)) return 'output'
-  if (/router|switch|access[- ]point|server|modem|\bpc\b|vlan|\bip\b/.test(value)) return 'device'
+  const networkType = classifyNetworkNode(value)
+  if (networkType) return networkType
   return 'generic'
 }
 
@@ -106,30 +108,32 @@ function parseBranchPrefix(content: string): { label?: string; target: string } 
   return { label, target: match[2].trim() }
 }
 
-function createPlainNode(
+export function createPlainNode(
   label: string,
   line: NormalizedLine,
   input: NormalizedInput,
   draft: ParseDraft,
-  records: PlainNodeRecord[],
+  records: PlainNodeRecord[] = [],
 ): NodeDraft {
   const source = provenance(line, input)
+  const extracted = extractNetworkMetadata(label)
+  const displayLabel = extracted.label.length > 0 ? extracted.label : label
   const node: NodeDraft = {
     id: `node-${draft.nodes.length + 1}`,
-    label,
-    type: inferPlainType(label),
+    label: displayLabel,
+    type: inferPlainType(displayLabel),
     typeInferred: true,
-    metadata: {},
+    metadata: extracted.metadata,
     source,
   }
   draft.nodes.push(node)
-  records.push({ node, decisionCandidate: isDecisionCandidate(label) })
+  records.push({ node, decisionCandidate: isDecisionCandidate(displayLabel) })
   draft.diagnostics.push(
     parserDiagnostic(
       'plain-flow',
       'info',
       'inference',
-      `Tipe node "${label}" disimpulkan secara heuristik.`,
+      `Tipe node "${displayLabel}" disimpulkan secara heuristik.`,
       source,
       'Periksa apakah tipe node sudah sesuai dengan maksud input.',
       [node.id],
@@ -258,6 +262,7 @@ export function parsePlainFlow(input: NormalizedInput, detectionReasons: string[
       if (chainIds.length === 0) continue
 
       if (parentEntry) {
+        const firstRecord = recordById.get(chainIds[0])
         addIndentationEdge({
           draft,
           parent: parentEntry,
@@ -267,6 +272,8 @@ export function parsePlainFlow(input: NormalizedInput, detectionReasons: string[
           syntaxLabel: 'Plain Text',
           explicitBranchLabel,
           neutralBranches,
+          networkRelation:
+            isNetworkNodeType(parentEntry.nodeType) || isNetworkNodeType(firstRecord?.node.type),
         })
       }
 
@@ -274,11 +281,13 @@ export function parsePlainFlow(input: NormalizedInput, detectionReasons: string[
         const sourceNodeId = chainIds[index - 1]
         const targetNodeId = chainIds[index]
         if (sourceNodeId === targetNodeId) continue
+        const sourceType = recordById.get(sourceNodeId)?.node.type
+        const targetType = recordById.get(targetNodeId)?.node.type
         draft.edges.push({
           id: `edge-${draft.edges.length + 1}`,
           sourceNodeId,
           targetNodeId,
-          type: 'sequence',
+          type: isNetworkNodeType(sourceType) || isNetworkNodeType(targetType) ? 'network' : 'sequence',
           explicit: true,
           inferred: false,
           source,
@@ -291,6 +300,7 @@ export function parsePlainFlow(input: NormalizedInput, detectionReasons: string[
         id: lastId,
         indentWidth: line.indentWidth,
         indentUnit: line.indentUnit,
+        nodeType: lastRecord?.node.type,
         decisionCandidate: lastRecord?.decisionCandidate ?? false,
         branchCount: 0,
       })
@@ -318,6 +328,7 @@ export function parsePlainFlow(input: NormalizedInput, detectionReasons: string[
         syntaxLabel: 'Plain Text',
         explicitBranchLabel,
         neutralBranches,
+        networkRelation: isNetworkNodeType(parentEntry.nodeType) || isNetworkNodeType(node.type),
       })
     }
 
@@ -325,6 +336,7 @@ export function parsePlainFlow(input: NormalizedInput, detectionReasons: string[
       id: node.id,
       indentWidth: line.indentWidth,
       indentUnit: line.indentUnit,
+      nodeType: node.type,
       decisionCandidate: isDecisionCandidate(label),
       branchCount: 0,
     })

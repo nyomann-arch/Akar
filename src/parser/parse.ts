@@ -1,6 +1,8 @@
 import { detectInputFormat } from './detect'
 import { normalizeInput } from './normalize'
 import { parsePlainFlow } from './flow'
+import { isPlainHierarchyOutline, parseHierarchyOutline } from './hierarchy'
+import { extractNetworkMetadata, isNetworkNodeType, addNetworkTopologyDiagnostics } from './network'
 import {
   addIndentationEdge,
   addNeutralBranchDiagnostics,
@@ -64,13 +66,15 @@ function parseTypedNode(
     metadata[pair[1]] = pair[2]
   }
 
+  const extracted = label ? extractNetworkMetadata(label) : { label: '', metadata: {} }
+  const displayLabel = extracted.label.length > 0 ? extracted.label : label
   const id = `node-${draft.nodes.length + 1}`
   const node: NodeDraft = {
     id,
-    label: label || 'Tanpa label',
+    label: displayLabel || 'Tanpa label',
     type: nodeType(typeValue),
     typeInferred: false,
-    metadata,
+    metadata: { ...extracted.metadata, ...metadata },
     source,
   }
   draft.nodes.push(node)
@@ -88,6 +92,7 @@ function parseTypedNode(
       input,
       syntaxLabel: 'Structured Syntax',
       neutralBranches,
+      networkRelation: isNetworkNodeType(typeValue) || isNetworkNodeType(parent.nodeType),
     })
   }
   stack.push({ id, indentWidth: line.indentWidth, indentUnit: line.indentUnit, nodeType: typeValue, branchCount: 0 })
@@ -137,7 +142,7 @@ function parseLabeledEdge(
   if (decisionParent) takeBranchIndex(parent)
   const edgeType = decisionParent
     ? 'branch'
-    : /uplink|link|port|wireless/i.test(label)
+    : /uplink|link|port|wireless|connect|koneksi|trunk/i.test(label)
       ? 'network'
       : 'branch'
   draft.edges.push({
@@ -219,7 +224,11 @@ export function parseInput(source: string): ParserResult {
   const detection = detectInputFormat(normalized)
   const draft = detection.format === 'structured-syntax'
     ? parseStructured(normalized)
-    : parsePlainFlow(normalized, detection.reasons)
+    : isPlainHierarchyOutline(normalized)
+      ? parseHierarchyOutline(normalized, detection.reasons)
+      : parsePlainFlow(normalized, detection.reasons)
+
+  addNetworkTopologyDiagnostics(draft)
 
   return { format: detection.format, detection, draft }
 }

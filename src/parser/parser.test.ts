@@ -6,10 +6,14 @@ import {
   plainArrowMissingTarget,
   plainArrowSequence,
   plainColonOutsideDecision,
+  plainConceptOutline,
   plainFlowQuestionOnly,
   plainFlowRafi,
   plainFlowSingleBranch,
   plainHierarchy,
+  plainHierarchyDimas,
+  plainNetworkAmbiguous,
+  plainNetworkTopologyTkj,
   plainSystemFlowSmartTrash,
   structuredDecisionUnlabeled,
   structuredInvalid,
@@ -222,5 +226,80 @@ describe('Milestone 4 flow parser', () => {
 
     expect(result.draft.nodes[0].label).toBe('Catatan: periksa login')
     expect(result.draft.edges.every((edge) => edge.label === undefined)).toBe(true)
+  })
+})
+
+describe('Milestone 5 hierarchy, concept, dan network parser', () => {
+  it('parses the Dimas outline fixture as inferred hierarchy', () => {
+    const result = parseInput(plainHierarchyDimas)
+
+    expect(result.format).toBe('plain-text')
+    expect(result.draft.nodes).toHaveLength(10)
+    expect(result.draft.edges).toHaveLength(9)
+    expect(result.draft.edges.every((edge) => edge.type === 'hierarchy')).toBe(true)
+    expect(result.draft.edges.every((edge) => edge.inferred && !edge.explicit)).toBe(true)
+    expect(result.draft.diagnostics.some((item) => item.message.includes('hierarki/konsep'))).toBe(true)
+  })
+
+  it('parses the concept outline fixture without inventing relations', () => {
+    const result = parseInput(plainConceptOutline)
+    const root = result.draft.nodes.find((node) => node.label === 'Sistem Akar')
+
+    expect(result.draft.nodes).toHaveLength(10)
+    expect(result.draft.edges).toHaveLength(9)
+    expect(result.draft.edges.every((edge) => edge.sourceNodeId === root?.id || edge.type === 'hierarchy')).toBe(true)
+    expect(result.draft.edges.every((edge) => edge.inferred)).toBe(true)
+  })
+
+  it('classifies TKJ network devices and extracts IP/VLAN metadata', () => {
+    const result = parseInput(plainNetworkTopologyTkj)
+    const byLabel = new Map(result.draft.nodes.map((node) => [node.label, node]))
+
+    expect(byLabel.get('ISP Modem')?.type).toBe('modem')
+    expect(byLabel.get('ISP Modem')?.metadata.ip).toBe('192.168.1.1')
+    expect(byLabel.get('Router MikroTik Utama')?.type).toBe('router')
+    expect(byLabel.get('Switch Lab RPL')?.type).toBe('switch')
+    expect(byLabel.get('Switch Lab RPL')?.metadata.vlan).toBe('10')
+    expect(byLabel.get('Switch Lab TKJ')?.metadata.vlan).toBe('20')
+    expect(byLabel.get('PC Siswa')?.type).toBe('pc')
+    expect(byLabel.get('Server Lokal')?.type).toBe('server')
+    expect(byLabel.get('Access Point Asrama')?.type).toBe('access-point')
+  })
+
+  it('distinguishes explicit network connections from inferred parent-child relations', () => {
+    const result = parseInput(plainNetworkTopologyTkj)
+    const explicitEdges = result.draft.edges.filter((edge) => edge.explicit)
+    const inferredEdges = result.draft.edges.filter((edge) => edge.inferred)
+
+    expect(result.draft.edges).toHaveLength(6)
+    expect(result.draft.edges.every((edge) => edge.type === 'network')).toBe(true)
+    expect(explicitEdges).toHaveLength(2)
+    expect(explicitEdges.every((edge) => !edge.inferred)).toBe(true)
+    expect(inferredEdges).toHaveLength(4)
+    expect(inferredEdges.every((edge) => edge.inferenceReason?.includes('provisional'))).toBe(true)
+  })
+
+  it('does not invent port, subnet, gateway, or physical connections', () => {
+    const result = parseInput(plainNetworkTopologyTkj)
+    const metadataKeys = result.draft.nodes.flatMap((node) => Object.keys(node.metadata))
+
+    expect(metadataKeys.every((key) => key === 'ip' || key === 'vlan')).toBe(true)
+    expect(metadataKeys).not.toContain('port')
+    expect(metadataKeys).not.toContain('subnet')
+    expect(metadataKeys).not.toContain('gateway')
+  })
+
+  it('does not fabricate connections for ambiguous flat network input', () => {
+    const result = parseInput(plainNetworkAmbiguous)
+
+    expect(result.draft.nodes.map((node) => node.type)).toEqual(['router', 'switch', 'server'])
+    expect(result.draft.edges).toHaveLength(0)
+    expect(result.draft.diagnostics.some((item) => item.severity === 'warning' && item.message.includes('perangkat jaringan'))).toBe(true)
+  })
+
+  it('keeps non-network arrow chains as sequence edges', () => {
+    const result = parseInput(plainArrowSequence)
+
+    expect(result.draft.edges.every((edge) => edge.type === 'sequence')).toBe(true)
   })
 })

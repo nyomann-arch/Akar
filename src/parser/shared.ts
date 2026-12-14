@@ -74,6 +74,7 @@ export function addIndentationEdge(options: {
   syntaxLabel: string
   explicitBranchLabel?: string
   neutralBranches?: NeutralBranchUse[]
+  networkRelation?: boolean
 }): void {
   const source = provenance(options.line, options.input)
   const decisionParent = isDecisionContext(options.parent)
@@ -97,6 +98,9 @@ export function addIndentationEdge(options: {
         label,
       })
     }
+  } else if (options.networkRelation) {
+    type = 'network'
+    inferenceReason = `Relasi parent-child dari indentasi ${options.syntaxLabel}; dianggap koneksi provisional karena tidak ada koneksi eksplisit.`
   }
 
   options.draft.edges.push({

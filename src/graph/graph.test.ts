@@ -4,7 +4,7 @@ import { edgesFromDraft, nodesFromDraft } from './adapters'
 import { graphFromDraft, graphFromParseResult } from './from-draft'
 import { validateGraphDocument } from './validate'
 import { parseInput } from '../parser/parse'
-import { plainFlowRafi, plainHierarchy, plainArrowSequence, plainSystemFlowSmartTrash, structuredDecisionUnlabeled, structuredValid } from '../parser/fixtures'
+import { plainFlowRafi, plainHierarchy, plainArrowSequence, plainSystemFlowSmartTrash, plainHierarchyDimas, plainNetworkAmbiguous, plainNetworkTopologyTkj, structuredDecisionUnlabeled, structuredValid } from '../parser/fixtures'
 import type { GraphDocument } from './types'
 
 function baseDocument(overrides: Partial<GraphDocument> = {}): GraphDocument {
@@ -217,5 +217,35 @@ describe('draft adapters', () => {
     const document = graphFromDraft(result.draft, { diagramType: 'system-flow' })
 
     expect(document.diagnostics.length).toBeGreaterThanOrEqual(result.draft.diagnostics.length)
+  })
+})
+
+describe('Milestone 5 hierarchy dan network graph output', () => {
+  it('maps the Dimas outline to contains relations', () => {
+    const document = graphFromParseResult(parseInput(plainHierarchyDimas), 'hierarchy')
+
+    expect(document.edges).toHaveLength(9)
+    expect(document.edges.every((edge) => edge.relationType === 'contains')).toBe(true)
+    expect(document.edges.every((edge) => edge.inferred && !edge.explicit)).toBe(true)
+    expect(document.diagnostics.some((item) => item.severity === 'error')).toBe(false)
+  })
+
+  it('maps TKJ topology edges to connection relations with explicit/inferred flags', () => {
+    const document = graphFromParseResult(parseInput(plainNetworkTopologyTkj), 'network-topology')
+
+    expect(document.edges).toHaveLength(6)
+    expect(document.edges.every((edge) => edge.relationType === 'connection')).toBe(true)
+    expect(document.edges.filter((edge) => edge.explicit)).toHaveLength(2)
+    expect(document.edges.filter((edge) => edge.inferred)).toHaveLength(4)
+    expect(document.nodes.find((node) => node.label === 'ISP Modem')?.metadata?.ip).toBe('192.168.1.1')
+    expect(document.nodes.find((node) => node.label === 'Switch Lab RPL')?.nodeType).toBe('switch')
+    expect(document.diagnostics.some((item) => item.severity === 'error')).toBe(false)
+  })
+
+  it('warns about unconnected network devices without inventing edges', () => {
+    const document = graphFromParseResult(parseInput(plainNetworkAmbiguous), 'network-topology')
+
+    expect(document.edges).toHaveLength(0)
+    expect(document.diagnostics.some((item) => item.severity === 'warning' && item.message.includes('perangkat jaringan'))).toBe(true)
   })
 })
