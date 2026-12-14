@@ -3,7 +3,7 @@ import type { NormalizedInput, NormalizedLine, ParseDiagnostic } from './types'
 const diagnosticId = (line: number, code: string) => `normalization-${code}-${line}`
 
 function arrowToken(value: string): string {
-  return value.replace(/->|→|➜|⇒/g, '->')
+  return value.replace(/->|=>|→|➜|⇒|⟶|➔|➡/g, '->')
 }
 
 function detectLineEnding(source: string): NormalizedInput['lineEnding'] {

@@ -4,7 +4,7 @@ import { edgesFromDraft, nodesFromDraft } from './adapters'
 import { graphFromDraft, graphFromParseResult } from './from-draft'
 import { validateGraphDocument } from './validate'
 import { parseInput } from '../parser/parse'
-import { plainHierarchy, plainArrowSequence, structuredValid } from '../parser/fixtures'
+import { plainFlowRafi, plainHierarchy, plainArrowSequence, plainSystemFlowSmartTrash, structuredDecisionUnlabeled, structuredValid } from '../parser/fixtures'
 import type { GraphDocument } from './types'
 
 function baseDocument(overrides: Partial<GraphDocument> = {}): GraphDocument {
@@ -167,6 +167,37 @@ describe('graph validator', () => {
   it('reports empty graphs', () => {
     const result = validateGraphDocument(baseDocument({ nodes: [], edges: [] }))
     expect(result.diagnostics.some((item) => item.severity === 'error' && item.message.includes('kosong'))).toBe(true)
+  })
+})
+
+describe('Milestone 4 flow graph output', () => {
+  it('validates the RPL user flow fixture as a flow graph', () => {
+    const document = graphFromParseResult(parseInput(plainFlowRafi), 'flow')
+    const decision = document.nodes.find((node) => node.label === 'Akun valid?')
+    const branchEdges = document.edges.filter((edge) => edge.source === decision?.id && edge.relationType === 'branch')
+
+    expect(branchEdges.map((edge) => edge.label)).toEqual(['Ya', 'Tidak'])
+    expect(document.nodes.some((node) => node.nodeType === 'page')).toBe(true)
+    expect(document.nodes.some((node) => node.nodeType === 'input')).toBe(true)
+    expect(document.nodes.some((node) => node.nodeType === 'process')).toBe(true)
+    expect(document.diagnostics.some((item) => item.severity === 'error')).toBe(false)
+  })
+
+  it('validates the Smart Trash Bin fixture as a system flow graph', () => {
+    const document = graphFromParseResult(parseInput(plainSystemFlowSmartTrash), 'system-flow')
+    const branchEdges = document.edges.filter((edge) => edge.relationType === 'branch')
+
+    expect(branchEdges.map((edge) => edge.label)).toEqual(['Cabang 1', 'Cabang 2'])
+    expect(document.nodes.find((node) => node.label === 'Deteksi jarak tangan?')?.nodeType).toBe('decision')
+    expect(document.diagnostics.some((item) => item.severity === 'error')).toBe(false)
+  })
+
+  it('validates unlabeled structured decision branches as branch relations', () => {
+    const document = graphFromParseResult(parseInput(structuredDecisionUnlabeled), 'system-flow')
+
+    expect(document.edges.filter((edge) => edge.relationType === 'branch')).toHaveLength(2)
+    expect(document.edges.every((edge) => edge.inferred)).toBe(true)
+    expect(document.diagnostics.some((item) => item.severity === 'error')).toBe(false)
   })
 })
 

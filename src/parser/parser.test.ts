@@ -2,7 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { detectInputFormat } from './detect'
 import { normalizeInput } from './normalize'
 import { parseInput } from './parse'
-import { plainArrowSequence, plainHierarchy, structuredInvalid, structuredValid } from './fixtures'
+import {
+  plainArrowMissingTarget,
+  plainArrowSequence,
+  plainColonOutsideDecision,
+  plainFlowQuestionOnly,
+  plainFlowRafi,
+  plainFlowSingleBranch,
+  plainHierarchy,
+  plainSystemFlowSmartTrash,
+  structuredDecisionUnlabeled,
+  structuredInvalid,
+  structuredValid,
+} from './fixtures'
 
 describe('input normalization', () => {
   it('preserves source and normalizes BOM, line endings, bullets, numbers, and arrows', () => {
@@ -15,6 +27,11 @@ describe('input normalization', () => {
     expect(result.lines[2].listMarker).toBe('number')
     expect(result.lines[3].content).toBe('Start -> Done')
     expect(result.lineEnding).toBe('crlf')
+  })
+
+  it('normalizes additional arrow variants used by flow input', () => {
+    expect(normalizeInput('Mulai => Proses').lines[0].content).toBe('Mulai -> Proses')
+    expect(normalizeInput('Mulai ⟶ Proses').lines[0].content).toBe('Mulai -> Proses')
   })
 
   it('keeps empty lines without assigning content to them', () => {
@@ -50,11 +67,19 @@ describe('parser fixtures', () => {
     expect(result.draft.diagnostics.some((item) => item.severity === 'error')).toBe(true)
   })
 
-  it('parses the plain hierarchy fixture conservatively', () => {
-    const result = parseInput(plainHierarchy)
+  it('parses the Smart Trash Bin system flow with neutral branch labels', () => {
+    const result = parseInput(plainSystemFlowSmartTrash)
     expect(result.format).toBe('plain-text')
-    expect(result.draft.edges.filter((edge) => edge.type === 'hierarchy' && edge.inferred)).toHaveLength(6)
-    expect(result.draft.edges.every((edge) => edge.label === undefined)).toBe(true)
+    expect(result.draft.edges.filter((edge) => edge.type === 'hierarchy')).toHaveLength(4)
+    expect(result.draft.edges.filter((edge) => edge.type === 'branch').map((edge) => edge.label)).toEqual(['Cabang 1', 'Cabang 2'])
+    expect(result.draft.edges.every((edge) => edge.inferred)).toBe(true)
+    expect(result.draft.diagnostics.some((item) => item.message.includes('nama netral'))).toBe(true)
+  })
+
+  it('keeps plainHierarchy as a regression alias for the Smart Trash fixture', () => {
+    const result = parseInput(plainHierarchy)
+    expect(result.draft.nodes).toHaveLength(7)
+    expect(result.draft.edges).toHaveLength(6)
   })
 
   it('parses the arrow sequence fixture', () => {
@@ -74,6 +99,25 @@ describe('structured syntax foundation', () => {
     expect(result.draft.edges).toHaveLength(3)
     expect(result.draft.edges.every((edge) => edge.inferred)).toBe(true)
     expect(result.draft.nodes[0].source.line).toBe(1)
+  })
+
+  it('parses siblings at the same indentation as siblings, not nested chains', () => {
+    const result = parseInput('[system] Root\n  [process] Pertama\n  [process] Kedua')
+    const first = result.draft.nodes.find((node) => node.label === 'Pertama')
+    const second = result.draft.nodes.find((node) => node.label === 'Kedua')
+
+    expect(result.draft.edges).toHaveLength(2)
+    expect(result.draft.edges.every((edge) => edge.sourceNodeId === 'node-1')).toBe(true)
+    expect(result.draft.edges.map((edge) => edge.targetNodeId)).toEqual([first?.id, second?.id])
+  })
+
+  it('uses neutral branch labels for unlabeled structured decision children', () => {
+    const result = parseInput(structuredDecisionUnlabeled)
+    const branchEdges = result.draft.edges.filter((edge) => edge.type === 'branch')
+
+    expect(branchEdges.map((edge) => edge.label)).toEqual(['Cabang 1', 'Cabang 2'])
+    expect(branchEdges.every((edge) => edge.inferred && !edge.explicit)).toBe(true)
+    expect(result.draft.diagnostics.some((item) => item.message.includes('nama netral'))).toBe(true)
   })
 
   it('parses explicit labeled relationships and network relation types', () => {
@@ -104,11 +148,79 @@ describe('plain text foundation', () => {
     expect(result.draft.edges.some((edge) => edge.type === 'hierarchy' && edge.inferred)).toBe(true)
   })
 
+  it('does not split arrow delimiters inside quotes', () => {
+    const result = parseInput('Proses "tahan -> lama" -> Selesai')
+
+    expect(result.draft.nodes).toHaveLength(2)
+    expect(result.draft.nodes[0].label).toBe('Proses "tahan -> lama"')
+    expect(result.draft.edges).toHaveLength(1)
+    expect(result.draft.edges[0].type).toBe('sequence')
+  })
+
   it('warns about unlabeled decision branches without inventing Ya/Tidak', () => {
     const result = parseInput('Akun valid?\n  Dashboard\n  Pesan error')
+    const decision = result.draft.nodes.find((node) => node.label === 'Akun valid?')
+    const branchEdges = result.draft.edges.filter((edge) => edge.type === 'branch')
 
-    expect(result.draft.nodes.some((node) => node.label === 'Dashboard')).toBe(true)
-    expect(result.draft.edges.every((edge) => edge.label === undefined)).toBe(true)
+    expect(decision?.type).toBe('decision')
+    expect(branchEdges.map((edge) => edge.label)).toEqual(['Cabang 1', 'Cabang 2'])
+    expect(branchEdges.every((edge) => edge.label !== 'Ya' && edge.label !== 'Tidak')).toBe(true)
+    expect(result.draft.diagnostics.some((item) => item.message.includes('nama netral'))).toBe(true)
+  })
+})
+
+describe('Milestone 4 flow parser', () => {
+  it('parses the RPL user flow fixture with explicit branch labels and node types', () => {
+    const result = parseInput(plainFlowRafi)
+    const decision = result.draft.nodes.find((node) => node.label === 'Akun valid?')
+    const branchEdges = result.draft.edges.filter((edge) => edge.sourceNodeId === decision?.id && edge.type === 'branch')
+
+    expect(result.format).toBe('plain-text')
+    expect(decision?.type).toBe('decision')
+    expect(branchEdges.map((edge) => edge.label)).toEqual(['Ya', 'Tidak'])
+    expect(result.draft.nodes.some((node) => node.label === '/login' && node.type === 'page')).toBe(true)
+    expect(result.draft.nodes.some((node) => node.label === 'Masukkan email' && node.type === 'input')).toBe(true)
+    expect(result.draft.nodes.some((node) => node.label === 'Lihat nilai' && node.type === 'action')).toBe(true)
+    expect(result.draft.nodes.some((node) => node.type === 'process')).toBe(true)
+  })
+
+  it('classifies Smart Trash Bin nodes for system flow', () => {
+    const result = parseInput(plainSystemFlowSmartTrash)
+    const byLabel = new Map(result.draft.nodes.map((node) => [node.label, node.type]))
+
+    expect(byLabel.get('Deteksi jarak tangan?')).toBe('decision')
+    expect(byLabel.get('Sensor Ultrasonik')).toBe('input')
+    expect(byLabel.get('Servo Terbuka')).toBe('action')
+    expect(byLabel.get('Kirim Notifikasi Telegram')).toBe('action')
+    expect(byLabel.get('Smart Trash Bin')).toBe('generic')
+  })
+
+  it('warns when a decision has only one branch', () => {
+    const result = parseInput(plainFlowSingleBranch)
+
+    expect(result.draft.diagnostics.some((item) => item.severity === 'warning' && item.message.includes('satu cabang'))).toBe(true)
+  })
+
+  it('does not classify a question mark without branch context as a decision', () => {
+    const result = parseInput(plainFlowQuestionOnly)
+    const node = result.draft.nodes[0]
+
+    expect(node.type).not.toBe('decision')
     expect(result.draft.diagnostics.some((item) => item.category === 'ambiguity')).toBe(true)
+  })
+
+  it('reports empty arrow segments without dropping the valid chain', () => {
+    const result = parseInput(plainArrowMissingTarget)
+
+    expect(result.draft.nodes.map((node) => node.label)).toEqual(['Mulai', 'Selesai'])
+    expect(result.draft.edges.filter((edge) => edge.type === 'sequence')).toHaveLength(1)
+    expect(result.draft.diagnostics.some((item) => item.severity === 'warning' && item.category === 'syntax')).toBe(true)
+  })
+
+  it('keeps colon text as a label when the parent is not a decision', () => {
+    const result = parseInput(plainColonOutsideDecision)
+
+    expect(result.draft.nodes[0].label).toBe('Catatan: periksa login')
+    expect(result.draft.edges.every((edge) => edge.label === undefined)).toBe(true)
   })
 })
