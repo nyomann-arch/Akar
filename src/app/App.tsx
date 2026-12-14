@@ -72,21 +72,21 @@ export function App() {
   return (
     <div className="studio-app">
       <Navbar />
+      <Toolbar
+        format={result.format}
+        diagram={result.diagram}
+        pending={pending}
+        theme={diagramTheme}
+        canExport={canExport}
+        exporting={exporting}
+        exportStatus={exportStatus}
+        onDiagramTypeChange={(value) => setDiagramOverride(value === 'auto' ? null : value)}
+        onThemeChange={setDiagramTheme}
+        onExportSvg={() => runExport((document) => exportDiagramSvg(document, diagramTheme))}
+        onExportPng={() => runExport((document) => exportDiagramPng(document, diagramTheme))}
+        onCopyImage={() => runExport((document) => copyDiagramImage(document, diagramTheme))}
+      />
       <main className="studio-main">
-        <Toolbar
-          format={result.format}
-          diagram={result.diagram}
-          pending={pending}
-          theme={diagramTheme}
-          canExport={canExport}
-          exporting={exporting}
-          exportStatus={exportStatus}
-          onDiagramTypeChange={(value) => setDiagramOverride(value === 'auto' ? null : value)}
-          onThemeChange={setDiagramTheme}
-          onExportSvg={() => runExport((document) => exportDiagramSvg(document, diagramTheme))}
-          onExportPng={() => runExport((document) => exportDiagramPng(document, diagramTheme))}
-          onCopyImage={() => runExport((document) => copyDiagramImage(document, diagramTheme))}
-        />
         <div className="studio-workspace">
           <div className="studio-workspace__column">
             <EditorPanel

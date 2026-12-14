@@ -4,13 +4,12 @@ type LogoMarkProps = {
 }
 
 /**
- * Mark Akar: bentuk geometris abstrak — satu pangkal yang membelah
- * menjadi tiga cabang utama (Flow, Hierarchy, Network).
+ * Mark Akar: pangkal tunggal yang bercabang ke dua arah —
+ * satu cabang moss untuk struktur, satu cabang crimson untuk output.
  */
 export function LogoMark({ className, variant = 'color' }: LogoMarkProps) {
-  const trunkColor = variant === 'mono' ? 'currentColor' : 'var(--color-primary)'
-  const branchColor = variant === 'mono' ? 'currentColor' : 'var(--color-primary)'
-  const accentColor = variant === 'mono' ? 'currentColor' : 'var(--color-accent)'
+  const mossColor = variant === 'mono' ? 'currentColor' : 'var(--color-accent)'
+  const crimsonColor = variant === 'mono' ? 'currentColor' : 'var(--color-primary)'
 
   return (
     <svg
@@ -21,29 +20,26 @@ export function LogoMark({ className, variant = 'color' }: LogoMarkProps) {
       focusable="false"
     >
       <path
-        d="M16 30 C15.2 26.5 15.4 23 16.2 19.5"
-        stroke={trunkColor}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M15.9 20 C13.2 18.2 10.4 15.4 9 9.5"
-        stroke={branchColor}
+        d="M16 26.5V14.5"
+        stroke={mossColor}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
-        d="M16.4 19.5 C16.4 14.5 16.4 9.5 16.4 4.5"
-        stroke={accentColor}
-        strokeWidth="2.4"
+        d="M16 14.5C16 10.9 13.1 8.7 9.3 6.7"
+        stroke={mossColor}
+        strokeWidth="2"
         strokeLinecap="round"
       />
       <path
-        d="M16.6 20 C19 18.2 21.8 15.4 23.4 9.5"
-        stroke={branchColor}
-        strokeWidth="2.2"
+        d="M16 14.5C16 10.9 18.9 8.7 22.7 6.7"
+        stroke={crimsonColor}
+        strokeWidth="2"
         strokeLinecap="round"
       />
+      <circle cx="16" cy="6" r="2" fill={mossColor} />
+      <circle cx="8.7" cy="6.4" r="2" fill={mossColor} />
+      <circle cx="23.3" cy="6.4" r="2" fill={crimsonColor} />
     </svg>
   )
 }

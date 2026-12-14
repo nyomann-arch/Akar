@@ -1,4 +1,4 @@
-import { Copy, FileImage, Image as ImageIcon } from 'lucide-react'
+import { Copy, Download, Image as ImageIcon } from 'lucide-react'
 import { diagramTypeLabel } from '../../parser/detection'
 import { DIAGRAM_THEMES, type DiagramTheme } from '../../theme'
 import type { DiagramDetection, DiagramType, InputFormat } from '../../parser/types'
@@ -60,7 +60,7 @@ export function Toolbar({
       <div className="studio-toolbar__group">
         <span className="studio-badge">Mode: {diagram.mode === 'manual' ? 'Manual' : 'Otomatis'}</span>
         <span className="studio-badge studio-badge--format">Format: {formatLabel}</span>
-        <span className="studio-badge studio-badge--format">Diagram: {diagramTypeLabel(diagram.diagramType)}</span>
+        <span className="studio-badge studio-badge--diagram">Diagram: {diagramTypeLabel(diagram.diagramType)}</span>
         {diagram.mode === 'auto' && diagram.ambiguous && (
           <span
             className="studio-badge studio-badge--warning"
@@ -121,7 +121,7 @@ export function Toolbar({
           onClick={onExportSvg}
           title={exportHint ?? 'Unduh diagram sebagai file SVG'}
         >
-          <FileImage aria-hidden="true" />
+          <Download aria-hidden="true" />
           Export SVG
         </button>
         <button

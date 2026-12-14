@@ -16,7 +16,7 @@ export type DiagramSvg = {
 }
 
 const EXPORT_PADDING = 48
-const FONT_STACK = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+const FONT_STACK = "'Plus Jakarta Sans', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
 const FONT_LABEL = `600 14px ${FONT_STACK}`
 const FONT_BADGE = `500 12px ${FONT_STACK}`
 const FONT_EDGE_KIND = `700 12px ${FONT_STACK}`
@@ -188,8 +188,8 @@ function packBadges(
 function badgeFill(kind: 'meta' | 'inferred', palette: ExportPalette): { fill: string; stroke: string; color: string } {
   if (kind === 'inferred') {
     return {
-      fill: mixHex(palette.warning, palette.surface, 0.1),
-      stroke: mixHex(palette.warning, palette.border, 0.45),
+      fill: palette.warningBg,
+      stroke: palette.warningBorder,
       color: palette.warning,
     }
   }
@@ -232,7 +232,7 @@ function renderStandardNode(
   measure: TextMeasurer,
 ): string {
   const accent = palette.nodeAccents[node.nodeType] ?? palette.nodeAccents.generic
-  const borderColor = mixHex(accent, palette.border, 0.45)
+  const borderColor = palette.border
   const { x, y, width: w, height: h } = box
 
   const bodyX = x + 60
@@ -273,14 +273,13 @@ function renderStandardNode(
     : ''
 
   return [
-    `<clipPath id="${clipId}"><rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="12"/></clipPath>`,
+    `<clipPath id="${clipId}"><rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="8"/></clipPath>`,
     `<g filter="url(#akar-node-shadow)">`,
     `<g clip-path="url(#${clipId})">`,
     `<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" fill="${palette.surface}"/>`,
-    `<rect x="${round(x)}" y="${round(y)}" width="4" height="${round(h)}" fill="${accent}"/>`,
     `</g>`,
-    `<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="12" fill="none" stroke="${borderColor}" stroke-width="1"/>`,
-    `<rect x="${round(iconX)}" y="${round(iconY)}" width="36" height="36" rx="8" fill="${mixHex(accent, palette.surface, 0.13)}"/>`,
+    `<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="8" fill="none" stroke="${borderColor}" stroke-width="1"/>`,
+    `<rect x="${round(iconX)}" y="${round(iconY)}" width="36" height="36" rx="6" fill="${mixHex(accent, palette.surface, 0.13)}"/>`,
     `<g transform="translate(${round(iconX + 8.5)} ${round(iconY + 8.5)}) scale(${iconScale})">${iconMarkup(iconNodes, accent)}</g>`,
     labelMarkup,
     badgeMarkup,
@@ -345,7 +344,7 @@ function renderDecisionNode(
 
   return [
     `<g filter="url(#akar-node-shadow)">`,
-    `<polygon points="${points}" fill="${mixHex(accent, palette.surface, 0.16)}" stroke="${accent}" stroke-width="2" stroke-linejoin="round"/>`,
+    `<polygon points="${points}" fill="${palette.warningBg}" stroke="${palette.warningBorder}" stroke-width="2" stroke-linejoin="round"/>`,
     `<g transform="translate(${round(cx - iconSize / 2)} ${round(blockTop)}) scale(${iconSize / 24})">${iconMarkupSvg}</g>`,
     labelMarkup,
     badgeMarkup,
@@ -439,13 +438,13 @@ function renderDefs(palette: ExportPalette): string {
     `<stop offset="0" stop-color="${palette.atmosphereStart}"/>`,
     `<stop offset="1" stop-color="${palette.atmosphereEnd}"/>`,
     `</linearGradient>`,
-    `<pattern id="akar-dots" width="24" height="24" patternUnits="userSpaceOnUse">`,
-    `<circle cx="1.4" cy="1.4" r="1.4" fill="${palette.border}"/>`,
+    `<pattern id="akar-dots" width="20" height="20" patternUnits="userSpaceOnUse">`,
+    `<circle cx="1.15" cy="1.15" r="1.15" fill="${palette.canvasDot}"/>`,
     `</pattern>`,
     arrow('akar-marker-explicit', palette.edgeExplicit),
     arrow('akar-marker-inferred', palette.edgeInferred),
     `<filter id="akar-node-shadow" x="-30%" y="-30%" width="160%" height="160%">`,
-    `<feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#19263B" flood-opacity="0.08"/>`,
+    `<feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F1413" flood-opacity="0.18"/>`,
     `</filter>`,
     `</defs>`,
   ].join('')

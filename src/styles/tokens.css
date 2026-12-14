@@ -1,13 +1,19 @@
-/* Design tokens — Akar. Sumber: docs/03-design-systems.md */
+/* Design tokens — Akar Studio. Sumber: akar_design_system.md */
 
 :root {
   color-scheme: light;
 
-  /* Tipografi */
-  --font-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, sans-serif;
-  --font-code: "JetBrains Mono", "IBM Plex Mono", Menlo,
-    Monaco, Consolas, "Courier New", monospace;
+  /* Tipografi: serif untuk wordmark/empty state, sans untuk UI, mono untuk editor */
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-headline: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-ui: "Plus Jakarta Sans", Inter, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-title: var(--font-ui);
+  --font-body: var(--font-ui);
+  --font-label: var(--font-ui);
+  --font-code: "JetBrains Mono", "IBM Plex Mono", Menlo, Monaco, Consolas,
+    "Courier New", monospace;
+  --font-mono: var(--font-code);
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -16,51 +22,90 @@
   --text-xl: 1.25rem;
   --heading-lg: 1.5rem;
   --heading-xl: 2rem;
-  --heading-display: clamp(2rem, 4vw, 3rem);
+  --heading-display: clamp(1.75rem, 3vw, 2.25rem);
 
-  /* Warna merek dan UI */
-  --color-primary: #356CCB;
-  --color-primary-hover: #2D5CB2;
-  --color-primary-soft: #EAF1FF;
+  /* Aksi utama: Botanical Crimson */
+  --color-primary: #95002a;
+  --color-primary-hover: #be123c;
+  --color-primary-soft: #fbe9ee;
+  --color-on-primary: #ffffff;
 
-  --color-accent: #0F817C;
-  --color-accent-soft: #E4F5F3;
+  /* Aksen struktural: Deep Moss */
+  --color-secondary: #2d6953;
+  --color-secondary-hover: #245646;
+  --color-secondary-soft: #e3f2eb;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-soft: #184233;
+  --color-accent: var(--color-secondary);
+  --color-accent-soft: var(--color-secondary-soft);
 
-  --color-bg: #F5F7FC;
-  --color-surface: #FFFFFF;
-  --color-surface-alt: #EDF2FA;
+  /* Aksen teknis: Deep Teal */
+  --color-tertiary: #00524b;
+  --color-tertiary-soft: #d8f0ec;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-soft: #003732;
 
-  --color-text-primary: #19263B;
-  --color-text-secondary: #596A82;
-  --color-border: #DCE4F0;
+  /* Permukaan Mineral Slate */
+  --color-bg: #f1f3f5;
+  --color-surface: #f8f9fa;
+  --color-surface-alt: #f3f4f5;
+  --color-surface-low: #f3f4f5;
+  --color-surface-lowest: #ffffff;
+  --color-surface-container: #edeeef;
+  --color-surface-container-high: #e5e7e9;
+  --color-surface-container-highest: #dce0e3;
 
-  --color-focus: #2F65C8;
+  --color-text-primary: #191c1d;
+  --color-text-secondary: #495057;
+  --color-text-tertiary: #6c757d;
+  --color-border: #d8dcdf;
+  --color-border-strong: #bfc6cb;
+  --color-focus: #95002a;
 
-  --color-atmosphere-start: #F8FAFE;
-  --color-atmosphere-end: #EEF3FB;
+  /* Inferred/decision: warm amber, terbatas untuk heuristic */
+  --color-warning: #92400e;
+  --color-warning-bg: #fef3c7;
+  --color-warning-border: #d97706;
+  --color-on-warning: #ffffff;
+
+  /* Canvas gelap dan inverse state untuk empty/error di viewport diagram */
+  --canvas-bg: #141a18;
+  --canvas-dot: #2d3834;
+  --canvas-edge: #94a39d;
+  --color-inverse-surface: #1e2422;
+  --color-inverse-on-surface: #f0f2f1;
+  --color-inverse-primary: #ffb2b7;
+  --color-inverse-secondary: #96d3b8;
+  --color-inverse-tertiary: #82d5ca;
+
+  /* Kompatibilitas dengan palet ekspor lama */
+  --color-atmosphere-start: var(--canvas-bg);
+  --color-atmosphere-end: #1f2624;
 
   /* Warna kategori node */
-  --node-system: #64748B;
-  --node-process: #3B82F6;
-  --node-decision: #D69E2E;
-  --node-input: #0D9488;
-  --node-action: #16A34A;
-  --node-page: #6366F1;
-  --node-device: #0F766E;
-  --node-data: #8B5CF6;
-  --node-generic: #64748B;
+  --node-system: #191c1d;
+  --node-process: #2d6953;
+  --node-decision: #92400e;
+  --node-decision-bg: #fef3c7;
+  --node-decision-border: #d97706;
+  --node-input: #00524b;
+  --node-action: #2d6953;
+  --node-page: #be123c;
+  --node-device: #495057;
+  --node-data: #00524b;
+  --node-generic: #6c757d;
 
   /* Warna edge dan status */
-  --edge-explicit: #64748B;
-  --edge-inferred: #94A3B8;
-  --edge-warning: #D97706;
+  --edge-explicit: #94a39d;
+  --edge-inferred: #7c8b86;
+  --edge-warning: #d97706;
 
-  --status-success: #15803D;
-  --status-warning: #B7791F;
-  --status-error: #B91C1C;
-  --status-info: #2563EB;
+  --status-success: #2d6953;
+  --status-warning: #92400e;
+  --status-error: #ba1a1a;
+  --status-info: #00524b;
 
-  /* Spacing */
+  /* Spacing 4px/8px */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -70,30 +115,91 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* Radius, shadow, layout */
+  /* Radius: panel 8px, kontrol 6px, chip pill */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-pill: 999px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-pill: 9999px;
 
-  --shadow-panel: 0 2px 12px rgba(25, 35, 56, 0.06);
-  --shadow-node: 0 2px 8px rgba(25, 35, 56, 0.08);
+  --shadow-panel: 0 1px 2px rgba(25, 28, 29, 0.05);
+  --shadow-node: 0 1px 2px rgba(25, 28, 29, 0.06);
+  --shadow-float: 0 4px 14px rgba(25, 28, 29, 0.1);
 
-  --nav-height: 60px;
-  --studio-max-width: 1600px;
-  --editor-min-width: 280px;
-  --canvas-min-height: 520px;
+  --nav-height: 52px;
+  --studio-max-width: 100%;
+  --editor-min-width: 320px;
+  --canvas-min-height: 560px;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #111A2A;
-  --color-surface: #19263A;
-  --color-surface-alt: #202F45;
-  --color-text-primary: #E8EEF8;
-  --color-text-secondary: #AAB8CC;
-  --color-border: #35445A;
-  --color-primary: #8EB5FF;
-  --color-accent: #54C9C0;
+
+  --color-bg: #111415;
+  --color-surface: #141a18;
+  --color-surface-alt: #191f1d;
+  --color-surface-low: #191f1d;
+  --color-surface-lowest: #0c0f10;
+  --color-surface-container: #1f2624;
+  --color-surface-container-high: #28302d;
+  --color-surface-container-highest: #323b38;
+
+  --color-text-primary: #e1e3e4;
+  --color-text-secondary: #b8c2be;
+  --color-text-tertiary: #8c9893;
+  --color-border: #36403c;
+  --color-border-strong: #4a5551;
+  --color-primary: #ffb2b7;
+  --color-primary-hover: #ffd0d2;
+  --color-primary-soft: #3a0f1e;
+  --color-on-primary: #67001b;
+  --color-secondary: #96d3b8;
+  --color-secondary-hover: #b1f0d4;
+  --color-secondary-soft: #0f513c;
+  --color-on-secondary: #003828;
+  --color-on-secondary-soft: #b1f0d4;
+  --color-accent: var(--color-secondary);
+  --color-accent-soft: var(--color-secondary-soft);
+  --color-tertiary: #82d5ca;
+  --color-tertiary-soft: #006c63;
+  --color-on-tertiary: #003732;
+  --color-on-tertiary-soft: #9ef2e6;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #3a2a12;
+  --color-warning-border: #b45309;
+  --color-on-warning: #191c1d;
+
+  --canvas-bg: #141a18;
+  --canvas-dot: #2d3834;
+  --canvas-edge: #94a39d;
+  --color-inverse-surface: #e1e3e4;
+  --color-inverse-on-surface: #191c1d;
+  --color-inverse-primary: #bb0f3a;
+  --color-inverse-secondary: #0f513c;
+  --color-inverse-tertiary: #006c63;
+
+  --color-atmosphere-start: var(--canvas-bg);
+  --color-atmosphere-end: #1f2624;
+
+  --node-system: #e1e3e4;
+  --node-process: #96d3b8;
+  --node-decision: #f59e0b;
+  --node-decision-bg: #3a2a12;
+  --node-decision-border: #b45309;
+  --node-input: #82d5ca;
+  --node-action: #96d3b8;
+  --node-page: #ffb2b7;
+  --node-device: #b8c2be;
+  --node-data: #82d5ca;
+  --node-generic: #8c9893;
+
+  --edge-explicit: #94a39d;
+  --edge-inferred: #7c8b86;
+  --edge-warning: #f59e0b;
+
+  --status-success: #96d3b8;
+  --status-warning: #f59e0b;
+  --status-error: #ffb4ab;
+  --status-info: #82d5ca;
 }

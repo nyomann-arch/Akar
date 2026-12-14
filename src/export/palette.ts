@@ -15,28 +15,30 @@ type ThemeVars = {
   edgeInferred: string
   atmosphereStart: string
   atmosphereEnd: string
+  canvasDot: string
 }
 
 // Nilai mengikuti tokens.css dan diagram-themes.css agar hasil export
 // konsisten dengan yang terlihat di canvas.
 const THEME_VARS: Record<DiagramTheme, ThemeVars> = {
   akar: {
-    nodeSystem: '#64748B',
-    nodeProcess: '#3B82F6',
-    nodeDecision: '#D69E2E',
-    nodeInput: '#0D9488',
-    nodeAction: '#16A34A',
-    nodePage: '#6366F1',
-    nodeDevice: '#0F766E',
-    nodeData: '#8B5CF6',
-    nodeGeneric: '#64748B',
-    edgeExplicit: '#64748B',
-    edgeInferred: '#94A3B8',
-    atmosphereStart: '#F8FAFE',
-    atmosphereEnd: '#EEF3FB',
+    nodeSystem: '#191C1D',
+    nodeProcess: '#2D6953',
+    nodeDecision: '#92400E',
+    nodeInput: '#00524B',
+    nodeAction: '#2D6953',
+    nodePage: '#BE123C',
+    nodeDevice: '#495057',
+    nodeData: '#00524B',
+    nodeGeneric: '#6C757D',
+    edgeExplicit: '#94A39D',
+    edgeInferred: '#7C8B86',
+    atmosphereStart: '#141A18',
+    atmosphereEnd: '#1F2624',
+    canvasDot: '#2D3834',
   },
   hutan: {
-    nodeSystem: '#4D7C0F',
+    nodeSystem: '#1F2937',
     nodeProcess: '#16A34A',
     nodeDecision: '#A16207',
     nodeInput: '#0F766E',
@@ -45,13 +47,14 @@ const THEME_VARS: Record<DiagramTheme, ThemeVars> = {
     nodeDevice: '#166534',
     nodeData: '#6D28D9',
     nodeGeneric: '#57534E',
-    edgeExplicit: '#3F6212',
+    edgeExplicit: '#8FB8A8',
     edgeInferred: '#A3A380',
-    atmosphereStart: '#F3F8F0',
-    atmosphereEnd: '#E4EFE1',
+    atmosphereStart: '#0F1D17',
+    atmosphereEnd: '#173026',
+    canvasDot: '#254638',
   },
   senja: {
-    nodeSystem: '#78716C',
+    nodeSystem: '#44403C',
     nodeProcess: '#B45309',
     nodeDecision: '#C2410C',
     nodeInput: '#0F766E',
@@ -60,25 +63,27 @@ const THEME_VARS: Record<DiagramTheme, ThemeVars> = {
     nodeDevice: '#9A3412',
     nodeData: '#7E22CE',
     nodeGeneric: '#57534E',
-    edgeExplicit: '#92400E',
+    edgeExplicit: '#C9A0A8',
     edgeInferred: '#C9B8A3',
-    atmosphereStart: '#FBF6EF',
-    atmosphereEnd: '#F4E9DC',
+    atmosphereStart: '#1D1518',
+    atmosphereEnd: '#2B1C22',
+    canvasDot: '#442C33',
   },
   monokrom: {
-    nodeSystem: '#475569',
-    nodeProcess: '#334155',
+    nodeSystem: '#334155',
+    nodeProcess: '#475569',
     nodeDecision: '#92400E',
     nodeInput: '#475569',
     nodeAction: '#334155',
     nodePage: '#1E293B',
     nodeDevice: '#334155',
     nodeData: '#334155',
-    nodeGeneric: '#64748B',
-    edgeExplicit: '#475569',
-    edgeInferred: '#94A3B8',
-    atmosphereStart: '#F8FAFC',
-    atmosphereEnd: '#EDF1F5',
+    nodeGeneric: '#6C757D',
+    edgeExplicit: '#9AA1A6',
+    edgeInferred: '#8B939B',
+    atmosphereStart: '#18191B',
+    atmosphereEnd: '#24272B',
+    canvasDot: '#33363B',
   },
 }
 
@@ -89,10 +94,13 @@ export type ExportPalette = {
   textSecondary: string
   border: string
   warning: string
+  warningBg: string
+  warningBorder: string
   edgeExplicit: string
   edgeInferred: string
   atmosphereStart: string
   atmosphereEnd: string
+  canvasDot: string
   nodeAccents: Record<GraphNodeType, string>
 }
 
@@ -124,15 +132,18 @@ export function resolvePalette(theme: DiagramTheme): ExportPalette {
   }
   return {
     surface: '#FFFFFF',
-    surfaceAlt: '#EDF2FA',
-    textPrimary: '#19263B',
-    textSecondary: '#596A82',
-    border: '#DCE4F0',
-    warning: '#B7791F',
+    surfaceAlt: '#F3F4F5',
+    textPrimary: '#191C1D',
+    textSecondary: '#495057',
+    border: '#D8DCDF',
+    warning: '#92400E',
+    warningBg: '#FEF3C7',
+    warningBorder: '#D97706',
     edgeExplicit: vars.edgeExplicit,
     edgeInferred: vars.edgeInferred,
     atmosphereStart: vars.atmosphereStart,
     atmosphereEnd: vars.atmosphereEnd,
+    canvasDot: vars.canvasDot,
     nodeAccents,
   }
 }

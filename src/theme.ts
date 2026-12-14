@@ -10,7 +10,7 @@ export const DIAGRAM_THEMES: DiagramThemeOption[] = [
   {
     id: 'akar',
     label: 'Akar',
-    description: 'Palet biru dan teal bawaan Akar',
+    description: 'Palet mineral slate, crimson, dan moss',
   },
   {
     id: 'hutan',

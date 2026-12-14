@@ -100,7 +100,7 @@ function DiagramFlow({ graph }: { graph: GraphDocument }) {
       panOnDrag
       zoomOnPinch
     >
-      <Background variant={BackgroundVariant.Dots} gap={24} size={1.4} patternClassName="diagram-background-pattern" />
+      <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} patternClassName="diagram-background-pattern" />
       <Controls position="bottom-right" showInteractive={false} fitViewOptions={fitOptions} />
       <Panel position="top-right" className="diagram-canvas__panel">
         <div className="diagram-canvas__controls">

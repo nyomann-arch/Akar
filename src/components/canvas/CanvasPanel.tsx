@@ -17,7 +17,7 @@ export function CanvasPanel({ graph, theme, inputError }: CanvasPanelProps) {
   const firstError = graph?.diagnostics.find((item) => item.severity === 'error')
 
   return (
-    <section className="canvas-panel" aria-label="Kanvas diagram" data-diagram-theme={theme}>
+    <section className="canvas-panel" aria-label="Kanvas diagram">
       <div className="canvas-panel__bar">
         <span className="canvas-panel__label">Diagram</span>
         {graph && nodeCount > 0 && (
@@ -26,7 +26,7 @@ export function CanvasPanel({ graph, theme, inputError }: CanvasPanelProps) {
           </span>
         )}
       </div>
-      <div className="canvas-panel__viewport">
+      <div className="canvas-panel__viewport" data-diagram-theme={theme}>
         {inputError ? (
           <div className="canvas-error">
             <div className="canvas-error__card">
@@ -36,7 +36,9 @@ export function CanvasPanel({ graph, theme, inputError }: CanvasPanelProps) {
           </div>
         ) : !graph ? (
           <div className="canvas-empty">
-            <LogoMark className="canvas-empty__mark" />
+            <span className="canvas-empty__mark">
+              <LogoMark />
+            </span>
             <p className="canvas-empty__title">
               Paste ide kamu. Akar akan menumbuhkan strukturnya.
             </p>

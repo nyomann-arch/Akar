@@ -1,57 +1,72 @@
 /* Tema diagram: mengubah palet warna node/edge tanpa mengubah semantik graph.
-   Atribut data-diagram-theme dipasang pada .canvas-panel oleh CanvasPanel.
+   Atribut data-diagram-theme dipasang pada .canvas-panel__viewport oleh CanvasPanel.
    Tema "akar" memakai token bawaan di tokens.css. */
 
 [data-diagram-theme='hutan'] {
-  --node-system: #4D7C0F;
-  --node-process: #16A34A;
-  --node-decision: #A16207;
-  --node-input: #0F766E;
-  --node-action: #15803D;
-  --node-page: #0E7490;
+  --canvas-bg: #0f1d17;
+  --canvas-dot: #254638;
+  --canvas-edge: #8fb8a8;
+  --color-atmosphere-start: #0f1d17;
+  --color-atmosphere-end: #173026;
+
+  --node-system: #1f2937;
+  --node-process: #16a34a;
+  --node-decision: #a16207;
+  --node-decision-bg: #fef3c7;
+  --node-decision-border: #d97706;
+  --node-input: #0f766e;
+  --node-action: #15803d;
+  --node-page: #0e7490;
   --node-device: #166534;
-  --node-data: #6D28D9;
-  --node-generic: #57534E;
+  --node-data: #6d28d9;
+  --node-generic: #57534e;
 
-  --edge-explicit: #3F6212;
-  --edge-inferred: #A3A380;
-
-  --color-atmosphere-start: #F3F8F0;
-  --color-atmosphere-end: #E4EFE1;
+  --edge-explicit: #8fb8a8;
+  --edge-inferred: #a3a380;
 }
 
 [data-diagram-theme='senja'] {
-  --node-system: #78716C;
-  --node-process: #B45309;
-  --node-decision: #C2410C;
-  --node-input: #0F766E;
-  --node-action: #15803D;
-  --node-page: #9A3412;
-  --node-device: #9A3412;
-  --node-data: #7E22CE;
-  --node-generic: #57534E;
+  --canvas-bg: #1d1518;
+  --canvas-dot: #442c33;
+  --canvas-edge: #c9a0a8;
+  --color-atmosphere-start: #1d1518;
+  --color-atmosphere-end: #2b1c22;
 
-  --edge-explicit: #92400E;
-  --edge-inferred: #C9B8A3;
+  --node-system: #44403c;
+  --node-process: #b45309;
+  --node-decision: #c2410c;
+  --node-decision-bg: #fef3c7;
+  --node-decision-border: #d97706;
+  --node-input: #0f766e;
+  --node-action: #15803d;
+  --node-page: #9a3412;
+  --node-device: #9a3412;
+  --node-data: #7e22ce;
+  --node-generic: #57534e;
 
-  --color-atmosphere-start: #FBF6EF;
-  --color-atmosphere-end: #F4E9DC;
+  --edge-explicit: #c9a0a8;
+  --edge-inferred: #c9b8a3;
 }
 
 [data-diagram-theme='monokrom'] {
-  --node-system: #475569;
-  --node-process: #334155;
-  --node-decision: #92400E;
+  --canvas-bg: #18191b;
+  --canvas-dot: #33363b;
+  --canvas-edge: #9aa1a6;
+  --color-atmosphere-start: #18191b;
+  --color-atmosphere-end: #24272b;
+
+  --node-system: #334155;
+  --node-process: #475569;
+  --node-decision: #92400e;
+  --node-decision-bg: #fef3c7;
+  --node-decision-border: #d97706;
   --node-input: #475569;
   --node-action: #334155;
-  --node-page: #1E293B;
+  --node-page: #1e293b;
   --node-device: #334155;
   --node-data: #334155;
-  --node-generic: #64748B;
+  --node-generic: #6c757d;
 
-  --edge-explicit: #475569;
-  --edge-inferred: #94A3B8;
-
-  --color-atmosphere-start: #F8FAFC;
-  --color-atmosphere-end: #EDF1F5;
+  --edge-explicit: #9aa1a6;
+  --edge-inferred: #8b939b;
 }
