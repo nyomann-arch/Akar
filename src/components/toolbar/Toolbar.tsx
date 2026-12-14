@@ -1,5 +1,6 @@
 import { Copy, FileImage, Image as ImageIcon } from 'lucide-react'
 import { diagramTypeLabel } from '../../parser/detection'
+import { DIAGRAM_THEMES, type DiagramTheme } from '../../theme'
 import type { DiagramDetection, DiagramType, InputFormat } from '../../parser/types'
 
 const DIAGRAM_OPTIONS: DiagramType[] = [
@@ -14,10 +15,13 @@ const DIAGRAM_OPTIONS: DiagramType[] = [
 type ToolbarProps = {
   format: InputFormat
   diagram: DiagramDetection
+  pending: boolean
+  theme: DiagramTheme
   onDiagramTypeChange: (value: DiagramType | 'auto') => void
+  onThemeChange: (value: DiagramTheme) => void
 }
 
-export function Toolbar({ format, diagram, onDiagramTypeChange }: ToolbarProps) {
+export function Toolbar({ format, diagram, pending, theme, onDiagramTypeChange, onThemeChange }: ToolbarProps) {
   const formatLabel = format === 'structured-syntax' ? 'Structured Syntax' : format === 'plain-text' ? 'Plain Text' : 'Belum terdeteksi'
   const selectValue = diagram.mode === 'manual' && diagram.diagramType !== 'unknown' ? diagram.diagramType : 'auto'
   const alternatives = diagram.mode === 'auto'
@@ -35,6 +39,19 @@ export function Toolbar({ format, diagram, onDiagramTypeChange }: ToolbarProps) 
         <span className="studio-badge">Mode: {diagram.mode === 'manual' ? 'Manual' : 'Otomatis'}</span>
         <span className="studio-badge studio-badge--format">Format: {formatLabel}</span>
         <span className="studio-badge studio-badge--format">Diagram: {diagramTypeLabel(diagram.diagramType)}</span>
+        {diagram.mode === 'auto' && diagram.ambiguous && (
+          <span
+            className="studio-badge studio-badge--warning"
+            title="Beberapa jenis diagram memiliki kecocokan yang berdekatan. Periksa hasil atau pilih jenis diagram secara manual."
+          >
+            Ambigu
+          </span>
+        )}
+        {pending && (
+          <span className="studio-badge studio-badge--pending" aria-live="polite">
+            Memproses…
+          </span>
+        )}
         <label className="sr-only" htmlFor="akar-diagram-type">
           Jenis diagram
         </label>
@@ -51,6 +68,22 @@ export function Toolbar({ format, diagram, onDiagramTypeChange }: ToolbarProps) 
             </option>
           ))}
         </select>
+        <label className="sr-only" htmlFor="akar-diagram-theme">
+          Tema diagram
+        </label>
+        <select
+          id="akar-diagram-theme"
+          className="studio-control studio-control--select studio-select"
+          value={theme}
+          onChange={(event) => onThemeChange(event.target.value as DiagramTheme)}
+          title="Mengubah warna diagram tanpa mengubah struktur"
+        >
+          {DIAGRAM_THEMES.map((item) => (
+            <option key={item.id} value={item.id}>
+              Tema: {item.label}
+            </option>
+          ))}
+        </select>
         <span className="studio-detection-reason" title={reasonTitle}>
           {diagram.reasons[0]}
         </span>
@@ -63,7 +96,7 @@ export function Toolbar({ format, diagram, onDiagramTypeChange }: ToolbarProps) 
           type="button"
           className="export-btn export-btn--primary"
           disabled
-          title="Export SVG tersedia setelah diagram dibuat"
+          title="Export SVG tersedia di milestone berikutnya"
         >
           <FileImage aria-hidden="true" />
           Export SVG
@@ -72,7 +105,7 @@ export function Toolbar({ format, diagram, onDiagramTypeChange }: ToolbarProps) 
           type="button"
           className="export-btn export-btn--secondary"
           disabled
-          title="Export PNG tersedia setelah diagram dibuat"
+          title="Export PNG tersedia di milestone berikutnya"
         >
           <ImageIcon aria-hidden="true" />
           Export PNG
@@ -81,7 +114,7 @@ export function Toolbar({ format, diagram, onDiagramTypeChange }: ToolbarProps) 
           type="button"
           className="export-btn export-btn--secondary"
           disabled
-          title="Copy Image tersedia setelah diagram dibuat"
+          title="Copy Image tersedia di milestone berikutnya"
         >
           <Copy aria-hidden="true" />
           Copy

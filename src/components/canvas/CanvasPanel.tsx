@@ -1,20 +1,23 @@
 import { LogoMark } from '../site/Logo'
 import { diagramTypeLabel } from '../../parser/detection'
+import type { DiagramTheme } from '../../theme'
 import type { GraphDocument } from '../../graph/types'
 import { DiagramCanvas } from './DiagramCanvas'
 
 type CanvasPanelProps = {
   graph: GraphDocument | null
+  theme: DiagramTheme
+  inputError?: string
 }
 
-export function CanvasPanel({ graph }: CanvasPanelProps) {
+export function CanvasPanel({ graph, theme, inputError }: CanvasPanelProps) {
   const nodeIds = new Set(graph?.nodes.map((node) => node.id) ?? [])
   const nodeCount = nodeIds.size
   const edgeCount = graph?.edges.filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target)).length ?? 0
   const firstError = graph?.diagnostics.find((item) => item.severity === 'error')
 
   return (
-    <section className="canvas-panel" aria-label="Kanvas diagram">
+    <section className="canvas-panel" aria-label="Kanvas diagram" data-diagram-theme={theme}>
       <div className="canvas-panel__bar">
         <span className="canvas-panel__label">Diagram</span>
         {graph && nodeCount > 0 && (
@@ -24,7 +27,14 @@ export function CanvasPanel({ graph }: CanvasPanelProps) {
         )}
       </div>
       <div className="canvas-panel__viewport">
-        {!graph ? (
+        {inputError ? (
+          <div className="canvas-error">
+            <div className="canvas-error__card">
+              <p className="canvas-error__title">Input belum dapat diproses</p>
+              <p className="canvas-error__text">{inputError}</p>
+            </div>
+          </div>
+        ) : !graph ? (
           <div className="canvas-empty">
             <LogoMark className="canvas-empty__mark" />
             <p className="canvas-empty__title">
@@ -32,7 +42,8 @@ export function CanvasPanel({ graph }: CanvasPanelProps) {
             </p>
             <p className="canvas-empty__text">
               Tulis atau tempel teks di panel Input — bisa berupa catatan
-              biasa, daftar poin, atau structured syntax.
+              biasa, daftar poin, atau structured syntax. Coba juga tombol
+              contoh di bawah editor.
             </p>
           </div>
         ) : nodeCount === 0 ? (

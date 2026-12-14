@@ -384,3 +384,42 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* Kontrol canvas: fit-to-view dan reset layout */
+.diagram-canvas__panel,
+.diagram-canvas__controls,
+.diagram-canvas__control {
+  pointer-events: auto;
+}
+
+.diagram-canvas__panel {
+  margin: var(--space-2);
+}
+
+.diagram-canvas__controls {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.diagram-canvas__control {
+  padding: 4px var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.diagram-canvas__control:hover {
+  background: var(--color-surface-alt);
+  border-color: var(--color-primary);
+}
+
+.diagram-canvas__control:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

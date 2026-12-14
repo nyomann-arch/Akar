@@ -60,6 +60,16 @@
   height: 12px;
 }
 
+.studio-badge--warning {
+  color: var(--status-warning);
+  background: color-mix(in srgb, var(--status-warning) 12%, var(--color-surface));
+}
+
+.studio-badge--pending {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-alt);
+}
+
 .studio-control {
   display: inline-flex;
   align-items: center;
@@ -215,6 +225,54 @@
 .editor-panel__count {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* Aksi editor: contoh instan dan bersihkan */
+.editor-panel__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editor-panel__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.editor-example,
+.editor-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.editor-example:hover,
+.editor-clear:hover:not(:disabled) {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.editor-clear:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.editor-clear svg {
+  width: 13px;
+  height: 13px;
 }
 
 /* Responsif: tumpuk editor di atas canvas pada layar sempit */

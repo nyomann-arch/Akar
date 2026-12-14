@@ -3,8 +3,11 @@ import {
   Background,
   BackgroundVariant,
   Controls,
+  Panel,
   ReactFlow,
+  ReactFlowProvider,
   useNodesState,
+  useReactFlow,
   type EdgeTypes,
   type NodeTypes,
 } from '@xyflow/react'
@@ -55,11 +58,27 @@ function graphKey(graph: GraphDocument): string {
 function DiagramFlow({ graph }: { graph: GraphDocument }) {
   const layout = useMemo(() => layoutGraphDocument(graph), [graph])
   const elements = useMemo(() => graphToFlowElements(graph, layout), [graph, layout])
-  const [nodes, , onNodesChange] = useNodesState<AkarFlowNode>(elements.nodes)
+  const [nodes, setNodes, onNodesChange] = useNodesState<AkarFlowNode>(elements.nodes)
+  const instance = useReactFlow()
   const reducedMotion = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     [],
   )
+  const fitOptions = useMemo(
+    () => ({ padding: 0.22, maxZoom: 1.15, duration: reducedMotion ? 0 : 180 }),
+    [reducedMotion],
+  )
+
+  const handleFitView = () => {
+    void instance.fitView(fitOptions)
+  }
+
+  const handleResetLayout = () => {
+    setNodes(elements.nodes.map((node) => ({ ...node })))
+    window.setTimeout(() => {
+      void instance.fitView(fitOptions)
+    }, 80)
+  }
 
   return (
     <ReactFlow
@@ -70,7 +89,7 @@ function DiagramFlow({ graph }: { graph: GraphDocument }) {
       onNodesChange={onNodesChange}
       className="diagram-canvas"
       fitView
-      fitViewOptions={{ padding: 0.22, maxZoom: 1.15, duration: reducedMotion ? 0 : 180 }}
+      fitViewOptions={fitOptions}
       minZoom={0.2}
       maxZoom={1.8}
       nodesDraggable
@@ -82,12 +101,36 @@ function DiagramFlow({ graph }: { graph: GraphDocument }) {
       zoomOnPinch
     >
       <Background variant={BackgroundVariant.Dots} gap={24} size={1.4} patternClassName="diagram-background-pattern" />
-      <Controls position="bottom-right" showInteractive={false} fitViewOptions={{ padding: 0.22, maxZoom: 1.15 }} />
+      <Controls position="bottom-right" showInteractive={false} fitViewOptions={fitOptions} />
+      <Panel position="top-right" className="diagram-canvas__panel">
+        <div className="diagram-canvas__controls">
+          <button
+            type="button"
+            className="diagram-canvas__control"
+            onClick={handleFitView}
+            title="Sesuaikan seluruh diagram ke dalam tampilan"
+          >
+            Sesuaikan
+          </button>
+          <button
+            type="button"
+            className="diagram-canvas__control"
+            onClick={handleResetLayout}
+            title="Kembalikan posisi node ke hasil layout otomatis"
+          >
+            Atur ulang
+          </button>
+        </div>
+      </Panel>
     </ReactFlow>
   )
 }
 
 export function DiagramCanvas({ graph }: { graph: GraphDocument }) {
   const key = graphKey(graph)
-  return <DiagramFlow key={key} graph={graph} />
+  return (
+    <ReactFlowProvider>
+      <DiagramFlow key={key} graph={graph} />
+    </ReactFlowProvider>
+  )
 }

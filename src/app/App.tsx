@@ -6,21 +6,46 @@ import { CanvasPanel } from '../components/canvas/CanvasPanel'
 import { DiagnosticsPanel } from '../components/diagnostics/DiagnosticsPanel'
 import { parseInput } from '../parser/parse'
 import { graphFromParseResult } from '../graph/from-draft'
+import { STUDIO_EXAMPLES } from '../examples'
+import { useDebouncedValue } from './useDebouncedValue'
+import type { DiagramTheme } from '../theme'
 import type { DiagramType } from '../parser/types'
+
+const PREVIEW_DEBOUNCE_MS = 200
+const MAX_INPUT_LENGTH = 20000
 
 export function App() {
   const [input, setInput] = useState('')
   const [diagramOverride, setDiagramOverride] = useState<DiagramType | null>(null)
-  const hasInput = input.trim().length > 0
+  const [diagramTheme, setDiagramTheme] = useState<DiagramTheme>('akar')
+  const debouncedInput = useDebouncedValue(input, PREVIEW_DEBOUNCE_MS)
+  const hasInput = debouncedInput.trim().length > 0
+  const inputTooLarge = debouncedInput.length > MAX_INPUT_LENGTH
+  const pending = input !== debouncedInput
+
   const result = useMemo(
-    () => parseInput(input, { diagramType: diagramOverride ?? undefined }),
-    [input, diagramOverride],
+    () => parseInput(inputTooLarge ? '' : debouncedInput, { diagramType: diagramOverride ?? undefined }),
+    [inputTooLarge, debouncedInput, diagramOverride],
   )
   const graph = useMemo(
-    () => (hasInput ? graphFromParseResult(result) : null),
-    [hasInput, result],
+    () => (hasInput && !inputTooLarge ? graphFromParseResult(result) : null),
+    [hasInput, inputTooLarge, result],
   )
   const diagnostics = graph?.diagnostics ?? result.draft.diagnostics
+  const inputError = inputTooLarge
+    ? `Input melebihi batas ${MAX_INPUT_LENGTH.toLocaleString('id-ID')} karakter. Coba pendekkan teks atau bagi menjadi beberapa diagram.`
+    : undefined
+
+  const handleLoadExample = (content: string) => {
+    if (input.trim().length > 0 && !window.confirm('Ganti isi editor dengan contoh ini?')) return
+    setInput(content)
+    setDiagramOverride(null)
+  }
+
+  const handleClear = () => {
+    setInput('')
+    setDiagramOverride(null)
+  }
 
   return (
     <div className="studio-app">
@@ -29,7 +54,10 @@ export function App() {
         <Toolbar
           format={result.format}
           diagram={result.diagram}
+          pending={pending}
+          theme={diagramTheme}
           onDiagramTypeChange={(value) => setDiagramOverride(value === 'auto' ? null : value)}
+          onThemeChange={setDiagramTheme}
         />
         <div className="studio-workspace">
           <div className="studio-workspace__column">
@@ -40,10 +68,13 @@ export function App() {
                 if (value.trim().length === 0) setDiagramOverride(null)
               }}
               format={result.format}
+              examples={STUDIO_EXAMPLES}
+              onLoadExample={handleLoadExample}
+              onClear={handleClear}
             />
-            {hasInput && <DiagnosticsPanel diagnostics={diagnostics} />}
+            {hasInput && !inputTooLarge && <DiagnosticsPanel diagnostics={diagnostics} />}
           </div>
-          <CanvasPanel graph={graph} />
+          <CanvasPanel graph={graph} theme={diagramTheme} inputError={inputError} />
         </div>
       </main>
     </div>
