@@ -31,6 +31,7 @@ Hasil build berada di `dist/` dan dapat disajikan oleh static hosting mana pun (
 - **Milestone 7 — Layout Engine dan Diagram Renderer:** `GraphDocument` diubah menjadi posisi node lewat layout tree untuk hierarchy `contains` dan Dagre untuk flow/system/network; React Flow merender custom node per tipe, edge berarah dengan label serta gaya explicit/inferred, dan mendukung zoom, pan, fit-to-view, serta drag node.
 - **Milestone 8 — Studio UX, Themes, dan Example Templates:** input editor dengan debounce, diagnostics, contoh template, theme switcher, override jenis diagram, reset layout, fit-to-view, dan empty/error states sudah tersedia.
 - **Milestone 9 — SVG/PNG Export dan Clipboard:** toolbar menyediakan Export SVG, Export PNG, dan Copy Image. SVG digenerate dari `GraphDocument` + layout dengan palet tema yang sama seperti canvas; PNG dirasterisasi via canvas; Copy Image memakai `ClipboardItem` dengan fallback unduh PNG bila browser tidak mendukung.
+- **Milestone 10 — Integrasi, QA, Dokumentasi, dan Deployment:** regression parser/auto detection, graph/layout, dan export SVG untuk tiga skenario utama sudah diuji (`npm test` dan `npm run build` lulus). Panduan penggunaan dan batasan tersedia di [`docs/04-guide-akar.md`](docs/04-guide-akar.md). Static preview `dist/` sudah diverifikasi untuk root, aset JS/CSS, dan refresh path; deployment produksi belum dilakukan dan menunggu target hosting serta persetujuan eksplisit.
 
 Catatan: ekspor memakai posisi hasil layout otomatis, bukan posisi node yang sedang digeser manual di canvas.
 
@@ -54,3 +55,4 @@ Spesifikasi produk dan aturan pengembangan ada di [`docs/`](docs/):
 - `01-agent-rules.md` — aturan agent, arsitektur, keamanan, dan privasi.
 - `02-prd-akar.md` — kebutuhan produk, grammar input, milestone, dan acceptance criteria.
 - `03-design-systems.md` — identitas visual, design tokens, dan pedoman UI.
+- `04-guide-akar.md` — panduan penggunaan, grammar ringkas, contoh, diagnostics, dan batasan.

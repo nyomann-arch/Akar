@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createGraphDocument } from '../graph/document'
 import { graphFromParseResult } from '../graph/from-draft'
 import { parseInput } from '../parser/parse'
-import { plainFlowRafi, plainHierarchyDimas, plainNetworkTopologyTkj } from '../parser/fixtures'
+import { plainFlowRafi, plainHierarchyDimas, plainNetworkTopologyTkj, plainSystemFlowSmartTrash } from '../parser/fixtures'
 import { buildDiagramSvg } from './svg'
 import { mixHex, resolvePalette } from './palette'
 import type { DiagramTheme } from '../theme'
@@ -46,6 +46,29 @@ describe('buildDiagramSvg', () => {
       const { svg, filename } = buildDiagramSvg(graph, 'akar')
       expect(svg).toContain('</svg>')
       expect(filename.startsWith(typePattern)).toBe(true)
+    }
+  })
+
+  it('mencakup tiga skenario utama dari input sampai export SVG', () => {
+    const scenarios = [
+      { text: plainFlowRafi, diagramType: 'flow', filenamePrefix: 'akar-flow-' },
+      { text: plainNetworkTopologyTkj, diagramType: 'network-topology', filenamePrefix: 'akar-network-topology-' },
+      { text: plainSystemFlowSmartTrash, diagramType: 'system-flow', filenamePrefix: 'akar-system-flow-' },
+    ] as const
+
+    for (const scenario of scenarios) {
+      const result = parseInput(scenario.text)
+      expect(result.diagram.diagramType).toBe(scenario.diagramType)
+      const graph = graphFromParseResult(result)
+      const { svg, width, height, filename } = buildDiagramSvg(graph, 'akar')
+
+      expect(graph.nodes.length).toBeGreaterThan(0)
+      expect(graph.edges.length).toBeGreaterThan(0)
+      expect(svg).toContain('</svg>')
+      expect(svg).toContain('<text')
+      expect(filename.startsWith(scenario.filenamePrefix)).toBe(true)
+      expect(width).toBeGreaterThan(0)
+      expect(height).toBeGreaterThan(0)
     }
   })
 
