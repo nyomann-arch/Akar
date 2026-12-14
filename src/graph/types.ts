@@ -1,12 +1,6 @@
-import type { InputFormat, ParseDiagnostic, SourceProvenance } from '../parser/types'
+import type { DiagramType, InputFormat, ParseDiagnostic, SourceProvenance } from '../parser/types'
 
-export type DiagramType =
-  | 'flow'
-  | 'system-flow'
-  | 'hierarchy'
-  | 'concept'
-  | 'network-topology'
-  | 'generic-outline'
+export type { DiagramType } from '../parser/types'
 
 export type GraphNodeType =
   | 'system'

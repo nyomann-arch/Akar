@@ -26,7 +26,22 @@ Hasil build berada di `dist/` dan dapat disajikan oleh static hosting mana pun (
 - **Milestone 2 — Input Normalization dan Structured Syntax Foundation:** normalisasi input, deteksi format, parser dasar Plain Text/Structured Syntax, draft graph, provenance, dan diagnostics sudah tersedia.
 - **Milestone 3 — Universal Graph Model dan Validator:** `GraphDocument` IR (node, edge, relation type `contains`/`sequence`/`branch`/`connection`/`association`, provenance, explicit/inferred origin) dan validator graph integrity sudah tersedia di `src/graph/`, beserta adapter dari parser draft. Renderer, layout, dan ekspor tetap aktif pada milestone berikutnya.
 - **Milestone 4 — Flow dan System Flow Parser:** parser Plain Text mendukung arrow chain, indentasi hierarchy, decision heuristic, branch label eksplisit (`Ya: Target`), label cabang netral (`Cabang N`), dan klasifikasi node page/process/decision/input/action/output/generic. Structured Syntax juga memakai label cabang netral untuk child `[decision]` tanpa label. Fixture RPL (Rafi), Smart Trash Bin, dan varian ambigu tersedia di `src/parser/fixtures.ts`.
+- **Milestone 5 — Hierarchy/Concept dan Network Topology Parser:** outline plain text tanpa panah/keputusan diproses sebagai hierarchy conservatif, node jaringan dikenali sebagai router/switch/server/PC/access point/modem, serta kandidat IP dan VLAN disimpan sebagai metadata tanpa mengarang port, subnet, gateway, atau koneksi fisik.
+- **Milestone 6 — Auto Detection dan Parser Registry:** `src/parser/detection.ts` memilih kandidat diagram (`flow`, `system-flow`, `hierarchy`, `concept`, `network-topology`, `generic-outline`) memakai feature scoring yang deterministik; `src/parser/registry.ts` memetakan format input dan pola struktur ke parser yang sesuai. Toolbar menampilkan diagram family beserta alasan singkat dan menyediakan override manual. Kandidat yang berdekatan memakai fallback konservatif `generic-outline` bila tidak ada relasi eksplisit.
 - Pipeline graph model, layout, renderer, dan ekspor sedang disiapkan. Kontrol terkait dinonaktifkan secara eksplisit hingga siap.
+
+## Auto detection
+
+Prioritas fitur yang digunakan detector:
+
+1. Structured Syntax yang valid atau eksplisit.
+2. Relasi eksplisit dan label cabang.
+3. Arrow sequence serta kandidat keputusan.
+4. Indentasi hierarchy dan daftar poin.
+5. Petunjuk domain jaringan seperti perangkat, IP, VLAN, dan label koneksi.
+6. `generic-outline` sebagai fallback konservatif.
+
+Skor internal hanya dipakai untuk ranking kandidat dan tidak ditampilkan sebagai probabilitas kebenaran. Jika margin antara kandidat teratas kecil, detector menandai hasil sebagai ambigu; tanpa sintaks relasi eksplisit, fallback `generic-outline` dipilih agar tidak menambahkan semantik. Override manual tersedia melalui selector jenis diagram di toolbar.
 
 ## Dokumen acuan
 

@@ -23,6 +23,20 @@ const NETWORK_NODE_TYPES = new Set<NodeType>([
 const IPV4_SOURCE = '\\d{1,3}(?:\\.\\d{1,3}){3}'
 const IPV4_GLOBAL = new RegExp(`\\b(?:${IPV4_SOURCE})\\b`, 'g')
 const VLAN_PATTERN = /\bvlan\b\s*[=:#]?\s*\d{1,4}/i
+const NETWORK_DEVICE_SIGNAL = /\b(?:access[-\s]?point|router|switch|server|modem|pc)\b/gi
+const IPV4_SIGNAL = new RegExp(`\\b(?:${IPV4_SOURCE})\\b`, 'i')
+
+export function countNetworkDeviceSignals(text: string): number {
+  return text.match(NETWORK_DEVICE_SIGNAL)?.length ?? 0
+}
+
+export function hasIpAddressSignal(text: string): boolean {
+  return IPV4_SIGNAL.test(text)
+}
+
+export function hasVlanSignal(text: string): boolean {
+  return VLAN_PATTERN.test(text)
+}
 
 export function classifyNetworkNode(label: string): NodeType | null {
   for (const [pattern, type] of NETWORK_TYPE_RULES) {

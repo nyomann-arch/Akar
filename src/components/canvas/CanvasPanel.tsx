@@ -18,8 +18,8 @@ export function CanvasPanel({ hasInput, nodeCount, edgeCount }: CanvasPanelProps
             <div className="canvas-pending__card">
               <p className="canvas-pending__title">Struktur sementara siap</p>
               <p className="canvas-pending__text">
-                {nodeCount} node dan {edgeCount} relasi ditemukan. Renderer diagram
-                akan diaktifkan setelah graph model dan layout tersedia.
+                {nodeCount} node dan {edgeCount} relasi ditemukan. Renderer dan
+                layout visual akan diaktifkan setelah graph model tersambung ke canvas.
               </p>
             </div>
           </div>

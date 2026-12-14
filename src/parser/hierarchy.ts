@@ -1,7 +1,7 @@
 import { addIndentationEdge, type StackEntry } from './shared'
 import { createPlainNode } from './flow'
 import { isNetworkNodeType } from './network'
-import type { NormalizedInput, ParseDraft } from './types'
+import type { DiagramType, NormalizedInput, ParseDraft } from './types'
 
 /**
  * Outline hierarki/konsep: input plain text tanpa panah dan tanpa kandidat
@@ -17,7 +17,11 @@ export function isPlainHierarchyOutline(input: NormalizedInput): boolean {
   )
 }
 
-export function parseHierarchyOutline(input: NormalizedInput, detectionReasons: string[]): ParseDraft {
+export function parseHierarchyOutline(
+  input: NormalizedInput,
+  detectionReasons: string[],
+  diagramType: DiagramType = 'hierarchy',
+): ParseDraft {
   const draft: ParseDraft = { nodes: [], edges: [], diagnostics: [...input.diagnostics], supported: true }
   const stack: StackEntry[] = []
 
@@ -64,11 +68,19 @@ export function parseHierarchyOutline(input: NormalizedInput, detectionReasons: 
       edgeIds: [],
     })
   } else {
+    const familyLabel =
+      diagramType === 'concept'
+        ? 'peta konsep'
+        : diagramType === 'network-topology'
+          ? 'outline topologi jaringan'
+          : diagramType === 'generic-outline'
+            ? 'outline umum'
+            : 'outline hierarki/konsep'
     draft.diagnostics.push({
       id: 'hierarchy-outline-detected',
       severity: 'info',
       category: 'inference',
-      message: 'Format input dikenali sebagai outline hierarki/konsep.',
+      message: `Format input dikenali sebagai ${familyLabel}.`,
       suggestion: detectionReasons.join(' '),
       nodeIds: [],
       edgeIds: [],

@@ -22,9 +22,10 @@ export function graphFromDraft(draft: ParseDraft, options: DraftToGraphOptions):
   return validateGraphDocument(graph)
 }
 
-export function graphFromParseResult(result: ParserResult, diagramType: DiagramType): GraphDocument {
+export function graphFromParseResult(result: ParserResult, diagramType?: DiagramType): GraphDocument {
+  const detected = result.diagram.diagramType
   return graphFromDraft(result.draft, {
-    diagramType,
+    diagramType: diagramType ?? (detected === 'unknown' ? 'generic-outline' : detected),
     sourceInfo: { format: result.format },
   })
 }

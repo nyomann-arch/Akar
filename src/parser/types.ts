@@ -9,6 +9,16 @@ export type DiagnosticCategory =
 
 export type InputFormat = 'plain-text' | 'structured-syntax' | 'unknown'
 
+export type DiagramType =
+  | 'flow'
+  | 'system-flow'
+  | 'hierarchy'
+  | 'concept'
+  | 'network-topology'
+  | 'generic-outline'
+
+export type ParserId = 'structured-syntax' | 'plain-flow' | 'plain-hierarchy'
+
 export type StructuredNodeType =
   | 'system'
   | 'root'
@@ -83,6 +93,26 @@ export type FormatDetection = {
   reasons: string[]
 }
 
+export type DiagramCandidate = {
+  diagramType: DiagramType
+  score: number
+  reasons: string[]
+}
+
+export type DiagramDetection = {
+  diagramType: DiagramType | 'unknown'
+  mode: 'auto' | 'manual'
+  score: number
+  reasons: string[]
+  candidates: DiagramCandidate[]
+  ambiguous: boolean
+  parserId: ParserId | null
+}
+
+export type ParseOptions = {
+  diagramType?: DiagramType
+}
+
 export type NormalizedLine = {
   number: number
   original: string
@@ -105,5 +135,6 @@ export type NormalizedInput = {
 export type ParserResult = {
   format: InputFormat
   detection: FormatDetection
+  diagram: DiagramDetection
   draft: ParseDraft
 }

@@ -201,6 +201,21 @@ describe('Milestone 4 flow graph output', () => {
   })
 })
 
+describe('Milestone 6 detected diagram type', () => {
+  it('uses the auto-detected diagram type when building a graph', () => {
+    const document = graphFromParseResult(parseInput(plainNetworkTopologyTkj))
+
+    expect(document.diagramType).toBe('network-topology')
+    expect(document.edges.every((edge) => edge.relationType === 'connection')).toBe(true)
+  })
+
+  it('keeps manual diagram type override authoritative for graph output', () => {
+    const document = graphFromParseResult(parseInput(plainNetworkTopologyTkj, { diagramType: 'hierarchy' }))
+
+    expect(document.diagramType).toBe('hierarchy')
+  })
+})
+
 describe('draft adapters', () => {
   it('produces graph nodes and edges usable standalone', () => {
     const result = parseInput(plainArrowSequence)

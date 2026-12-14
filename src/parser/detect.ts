@@ -12,9 +12,10 @@ export function detectInputFormat(input: NormalizedInput): FormatDetection {
   const structuredLines = lines.filter((line) => /^\[[a-z-]+\]/i.test(line) || /^--[^>]+-->\s*\[[a-z-]+\]/i.test(line))
   const typedNodes = lines.filter((line) => /^\[[a-z-]+\]\s+.+$/i.test(line))
   const labeledEdges = lines.filter((line) => /^--[^>]+-->\s+\[[a-z-]+\]\s+.+$/i.test(line))
-  const networkSignals = lines.filter((line) => /\b(router|switch|access[- ]point|server|modem|vlan|ip\s*=|pc)\b/i.test(line))
-  const arrows = lines.filter((line) => line.includes('->'))
-  const decisions = lines.filter((line) => /\?\s*$/.test(line))
+  const plainLines = lines.filter((line) => !/^\[[a-z-]+\]/i.test(line) && !/^--[^>]+-->/i.test(line))
+  const networkSignals = plainLines.filter((line) => /\b(router|switch|access[- ]point|server|modem|vlan|ip\s*=|pc)\b/i.test(line))
+  const arrows = plainLines.filter((line) => line.includes('->'))
+  const decisions = plainLines.filter((line) => /\?\s*$/.test(line))
   const indented = input.lines.some((line, index) => index > 0 && line.indentWidth > 0 && lines.length > 1)
 
   let structuredScore = 0
