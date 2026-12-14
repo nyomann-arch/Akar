@@ -1,0 +1,34 @@
+# Akar — Text to Diagram
+
+**Dari teks jadi struktur.**
+
+Akar adalah workspace web statis untuk mengubah teks, catatan, dan struktur informasi menjadi diagram visual. Seluruh parsing, deteksi, layout, rendering, dan ekspor berjalan di browser pengguna — tanpa AI API dan tanpa backend pemrosesan.
+
+## Menjalankan secara lokal
+
+```bash
+npm install
+npm run dev
+```
+
+## Build untuk deployment statis
+
+```bash
+npm run build
+npm run preview
+```
+
+Hasil build berada di `dist/` dan dapat disajikan oleh static hosting mana pun (Vercel, Netlify, GitHub Pages).
+
+## Status
+
+- **Milestone 1 — Project Foundation dan Studio Shell:** kerangka Vite + React + TypeScript, navbar, toolbar, editor input, canvas dengan empty state, dan design tokens sudah aktif.
+- Pipeline parsing, auto-detection, graph model, layout, renderer, dan ekspor sedang disiapkan pada milestone berikutnya. Kontrol terkait dinonaktifkan secara eksplisit hingga siap.
+
+## Dokumen acuan
+
+Spesifikasi produk dan aturan pengembangan ada di [`docs/`](docs/):
+
+- `01-agent-rules.md` — aturan agent, arsitektur, keamanan, dan privasi.
+- `02-prd-akar.md` — kebutuhan produk, grammar input, milestone, dan acceptance criteria.
+- `03-design-systems.md` — identitas visual, design tokens, dan pedoman UI.

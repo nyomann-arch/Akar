@@ -1,0 +1,114 @@
+/* Area canvas diagram dan empty state */
+
+.canvas-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--canvas-min-height);
+  background: linear-gradient(
+    160deg,
+    var(--color-atmosphere-start),
+    var(--color-atmosphere-end)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.canvas-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.canvas-panel__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.canvas-panel__viewport {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+/* Empty state */
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.canvas-empty__mark {
+  width: 72px;
+  height: 72px;
+  color: var(--color-primary);
+  opacity: 0.9;
+}
+
+.canvas-empty__title {
+  font-size: var(--heading-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+.canvas-empty__text {
+  max-width: 46ch;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.canvas-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Status saat input sudah ada tetapi pipeline belum aktif */
+.canvas-pending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.canvas-pending__card {
+  max-width: 40ch;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  text-align: center;
+}
+
+.canvas-pending__title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.canvas-pending__text {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

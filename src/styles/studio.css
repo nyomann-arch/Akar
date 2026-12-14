@@ -1,0 +1,211 @@
+/* Layout workspace Studio: toolbar, editor, dan canvas */
+
+.studio-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.studio-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--studio-max-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  gap: var(--space-4);
+}
+
+/* Toolbar */
+.studio-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.studio-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.studio-toolbar__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--color-border);
+}
+
+.studio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.studio-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.studio-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.studio-control:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+  border-color: var(--color-primary);
+}
+
+.studio-control:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.studio-control svg {
+  width: 15px;
+  height: 15px;
+}
+
+.studio-control--select {
+  padding-right: var(--space-2);
+}
+
+/* Workspace: editor kiri, canvas kanan */
+.studio-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(var(--editor-min-width), 400px) 1fr;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* Editor input */
+.editor-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.editor-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.editor-panel__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.editor-panel__badge {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-2);
+  white-space: nowrap;
+}
+
+.editor-panel__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-2);
+}
+
+.editor-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 220px;
+  resize: none;
+  padding: var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.editor-textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.8;
+}
+
+.editor-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.editor-panel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.editor-panel__hint {
+  min-width: 0;
+}
+
+.editor-panel__count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsif: tumpuk editor di atas canvas pada layar sempit */
+@media (max-width: 900px) {
+  .studio-main {
+    padding: var(--space-3);
+  }
+
+  .studio-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 42dvh) minmax(var(--canvas-min-height), 1fr);
+  }
+
+  .editor-textarea {
+    min-height: 140px;
+  }
+}

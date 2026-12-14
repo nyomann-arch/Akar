@@ -1,0 +1,99 @@
+/* Design tokens — Akar. Sumber: docs/03-design-systems.md */
+
+:root {
+  color-scheme: light;
+
+  /* Tipografi */
+  --font-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  --font-code: "JetBrains Mono", "IBM Plex Mono", Menlo,
+    Monaco, Consolas, "Courier New", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --heading-lg: 1.5rem;
+  --heading-xl: 2rem;
+  --heading-display: clamp(2rem, 4vw, 3rem);
+
+  /* Warna merek dan UI */
+  --color-primary: #356CCB;
+  --color-primary-hover: #2D5CB2;
+  --color-primary-soft: #EAF1FF;
+
+  --color-accent: #0F817C;
+  --color-accent-soft: #E4F5F3;
+
+  --color-bg: #F5F7FC;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #EDF2FA;
+
+  --color-text-primary: #19263B;
+  --color-text-secondary: #596A82;
+  --color-border: #DCE4F0;
+
+  --color-focus: #2F65C8;
+
+  --color-atmosphere-start: #F8FAFE;
+  --color-atmosphere-end: #EEF3FB;
+
+  /* Warna kategori node */
+  --node-system: #64748B;
+  --node-process: #3B82F6;
+  --node-decision: #D69E2E;
+  --node-input: #0D9488;
+  --node-action: #16A34A;
+  --node-page: #6366F1;
+  --node-device: #0F766E;
+  --node-data: #8B5CF6;
+  --node-generic: #64748B;
+
+  /* Warna edge dan status */
+  --edge-explicit: #64748B;
+  --edge-inferred: #94A3B8;
+  --edge-warning: #D97706;
+
+  --status-success: #15803D;
+  --status-warning: #B7791F;
+  --status-error: #B91C1C;
+  --status-info: #2563EB;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius, shadow, layout */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  --shadow-panel: 0 2px 12px rgba(25, 35, 56, 0.06);
+  --shadow-node: 0 2px 8px rgba(25, 35, 56, 0.08);
+
+  --nav-height: 60px;
+  --studio-max-width: 1600px;
+  --editor-min-width: 280px;
+  --canvas-min-height: 520px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #111A2A;
+  --color-surface: #19263A;
+  --color-surface-alt: #202F45;
+  --color-text-primary: #E8EEF8;
+  --color-text-secondary: #AAB8CC;
+  --color-border: #35445A;
+  --color-primary: #8EB5FF;
+  --color-accent: #54C9C0;
+}
