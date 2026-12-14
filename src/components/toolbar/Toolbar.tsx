@@ -4,22 +4,24 @@ import { Copy, FileImage, Image as ImageIcon } from 'lucide-react'
  * Toolbar Studio. Pada Milestone 1 pipeline parsing belum aktif,
  * sehingga kontrol deteksi dan ekspor dinonaktifkan secara eksplisit.
  */
-export function Toolbar() {
+import type { InputFormat } from '../../parser/types'
+
+type ToolbarProps = {
+  format: InputFormat
+  reasons: string[]
+}
+
+export function Toolbar({ format, reasons }: ToolbarProps) {
+  const formatLabel = format === 'structured-syntax' ? 'Structured Syntax' : format === 'plain-text' ? 'Plain Text' : 'Belum terdeteksi'
+
   return (
     <div className="studio-toolbar" role="toolbar" aria-label="Kontrol studio">
       <div className="studio-toolbar__group">
         <span className="studio-badge">Mode: Otomatis</span>
-        <select
-          className="studio-control studio-control--select"
-          disabled
-          aria-label="Jenis diagram"
-          title="Deteksi diagram akan aktif setelah pipeline parsing tersedia"
-          defaultValue=""
-        >
-          <option value="" disabled>
-            Diagram: belum terdeteksi
-          </option>
-        </select>
+        <span className="studio-badge studio-badge--format">Format: {formatLabel}</span>
+        <span className="studio-detection-reason" title={reasons.join(' ')}>
+          {reasons[0]}
+        </span>
       </div>
 
       <div className="studio-toolbar__divider" aria-hidden="true" />

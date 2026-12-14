@@ -1,5 +1,35 @@
 /* Panel diagnostics: info, warning, error */
 
+.diagnostics-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.diagnostics-panel__header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.diagnostics-panel__header span:last-child {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.diagnostics-panel__list {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
 .diagnostic {
   display: flex;
   align-items: flex-start;

@@ -1,9 +1,12 @@
+import type { InputFormat } from '../../parser/types'
+
 type EditorPanelProps = {
   value: string
   onChange: (value: string) => void
+  format: InputFormat
 }
 
-export function EditorPanel({ value, onChange }: EditorPanelProps) {
+export function EditorPanel({ value, onChange, format }: EditorPanelProps) {
   const charCount = value.length
   const lineCount = value.length === 0 ? 0 : value.split('\n').length
 
@@ -11,7 +14,9 @@ export function EditorPanel({ value, onChange }: EditorPanelProps) {
     <section className="editor-panel" aria-label="Panel input">
       <header className="editor-panel__header">
         <span className="editor-panel__title">Input</span>
-        <span className="editor-panel__badge">Plain Text / Structured Syntax</span>
+        <span className="editor-panel__badge">
+          {format === 'structured-syntax' ? 'Structured Syntax' : format === 'plain-text' ? 'Plain Text' : 'Format belum terdeteksi'}
+        </span>
       </header>
       <div className="editor-panel__body">
         <label className="sr-only" htmlFor="akar-input">

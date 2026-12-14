@@ -23,7 +23,8 @@ Hasil build berada di `dist/` dan dapat disajikan oleh static hosting mana pun (
 ## Status
 
 - **Milestone 1 — Project Foundation dan Studio Shell:** kerangka Vite + React + TypeScript, navbar, toolbar, editor input, canvas dengan empty state, dan design tokens sudah aktif.
-- Pipeline parsing, auto-detection, graph model, layout, renderer, dan ekspor sedang disiapkan pada milestone berikutnya. Kontrol terkait dinonaktifkan secara eksplisit hingga siap.
+- **Milestone 2 — Input Normalization dan Structured Syntax Foundation:** normalisasi input, deteksi format, parser dasar Plain Text/Structured Syntax, draft graph, provenance, dan diagnostics sudah tersedia. Renderer, validator penuh, layout, dan ekspor tetap aktif pada milestone berikutnya.
+- Pipeline graph model, layout, renderer, dan ekspor sedang disiapkan. Kontrol terkait dinonaktifkan secara eksplisit hingga siap.
 
 ## Dokumen acuan
 

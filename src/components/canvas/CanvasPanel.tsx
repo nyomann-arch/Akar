@@ -2,9 +2,11 @@ import { LogoMark } from '../site/Logo'
 
 type CanvasPanelProps = {
   hasInput: boolean
+  nodeCount: number
+  edgeCount: number
 }
 
-export function CanvasPanel({ hasInput }: CanvasPanelProps) {
+export function CanvasPanel({ hasInput, nodeCount, edgeCount }: CanvasPanelProps) {
   return (
     <section className="canvas-panel" aria-label="Kanvas diagram">
       <div className="canvas-panel__bar">
@@ -14,10 +16,10 @@ export function CanvasPanel({ hasInput }: CanvasPanelProps) {
         {hasInput ? (
           <div className="canvas-pending">
             <div className="canvas-pending__card">
-              <p className="canvas-pending__title">Input diterima</p>
+              <p className="canvas-pending__title">Struktur sementara siap</p>
               <p className="canvas-pending__text">
-                Mesin parsing sedang disiapkan. Diagram akan muncul di sini
-                setelah pipeline aktif pada milestone berikutnya.
+                {nodeCount} node dan {edgeCount} relasi ditemukan. Renderer diagram
+                akan diaktifkan setelah graph model dan layout tersedia.
               </p>
             </div>
           </div>
