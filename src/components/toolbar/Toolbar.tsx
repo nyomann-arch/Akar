@@ -2,6 +2,7 @@ import { Copy, FileImage, Image as ImageIcon } from 'lucide-react'
 import { diagramTypeLabel } from '../../parser/detection'
 import { DIAGRAM_THEMES, type DiagramTheme } from '../../theme'
 import type { DiagramDetection, DiagramType, InputFormat } from '../../parser/types'
+import type { ExportOutcome } from '../../export/actions'
 
 const DIAGRAM_OPTIONS: DiagramType[] = [
   'flow',
@@ -17,11 +18,30 @@ type ToolbarProps = {
   diagram: DiagramDetection
   pending: boolean
   theme: DiagramTheme
+  canExport: boolean
+  exporting: boolean
+  exportStatus: ExportOutcome | null
   onDiagramTypeChange: (value: DiagramType | 'auto') => void
   onThemeChange: (value: DiagramTheme) => void
+  onExportSvg: () => void
+  onExportPng: () => void
+  onCopyImage: () => void
 }
 
-export function Toolbar({ format, diagram, pending, theme, onDiagramTypeChange, onThemeChange }: ToolbarProps) {
+export function Toolbar({
+  format,
+  diagram,
+  pending,
+  theme,
+  canExport,
+  exporting,
+  exportStatus,
+  onDiagramTypeChange,
+  onThemeChange,
+  onExportSvg,
+  onExportPng,
+  onCopyImage,
+}: ToolbarProps) {
   const formatLabel = format === 'structured-syntax' ? 'Structured Syntax' : format === 'plain-text' ? 'Plain Text' : 'Belum terdeteksi'
   const selectValue = diagram.mode === 'manual' && diagram.diagramType !== 'unknown' ? diagram.diagramType : 'auto'
   const alternatives = diagram.mode === 'auto'
@@ -32,6 +52,8 @@ export function Toolbar({ format, diagram, pending, theme, onDiagramTypeChange, 
         .join(', ')
     : ''
   const reasonTitle = [diagram.reasons.join(' '), alternatives ? `Alternatif: ${alternatives}.` : ''].filter(Boolean).join(' ')
+  const exportDisabled = !canExport || exporting
+  const exportHint = canExport ? undefined : 'Buat diagram terlebih dahulu untuk mengekspor'
 
   return (
     <div className="studio-toolbar" role="toolbar" aria-label="Kontrol studio">
@@ -95,8 +117,9 @@ export function Toolbar({ format, diagram, pending, theme, onDiagramTypeChange, 
         <button
           type="button"
           className="export-btn export-btn--primary"
-          disabled
-          title="Export SVG tersedia di milestone berikutnya"
+          disabled={exportDisabled}
+          onClick={onExportSvg}
+          title={exportHint ?? 'Unduh diagram sebagai file SVG'}
         >
           <FileImage aria-hidden="true" />
           Export SVG
@@ -104,8 +127,9 @@ export function Toolbar({ format, diagram, pending, theme, onDiagramTypeChange, 
         <button
           type="button"
           className="export-btn export-btn--secondary"
-          disabled
-          title="Export PNG tersedia di milestone berikutnya"
+          disabled={exportDisabled}
+          onClick={onExportPng}
+          title={exportHint ?? 'Unduh diagram sebagai gambar PNG'}
         >
           <ImageIcon aria-hidden="true" />
           Export PNG
@@ -113,12 +137,27 @@ export function Toolbar({ format, diagram, pending, theme, onDiagramTypeChange, 
         <button
           type="button"
           className="export-btn export-btn--secondary"
-          disabled
-          title="Copy Image tersedia di milestone berikutnya"
+          disabled={exportDisabled}
+          onClick={onCopyImage}
+          title={exportHint ?? 'Salin diagram sebagai gambar ke clipboard'}
         >
           <Copy aria-hidden="true" />
           Copy
         </button>
+        {exporting && (
+          <span className="export-status" aria-live="polite">
+            Memproses…
+          </span>
+        )}
+        {!exporting && exportStatus && (
+          <span
+            className={`export-status export-status--${exportStatus.ok ? 'success' : 'error'}`}
+            role="status"
+            title={exportStatus.message}
+          >
+            {exportStatus.message}
+          </span>
+        )}
       </div>
     </div>
   )

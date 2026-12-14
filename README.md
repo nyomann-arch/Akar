@@ -29,7 +29,10 @@ Hasil build berada di `dist/` dan dapat disajikan oleh static hosting mana pun (
 - **Milestone 5 — Hierarchy/Concept dan Network Topology Parser:** outline plain text tanpa panah/keputusan diproses sebagai hierarchy conservatif, node jaringan dikenali sebagai router/switch/server/PC/access point/modem, serta kandidat IP dan VLAN disimpan sebagai metadata tanpa mengarang port, subnet, gateway, atau koneksi fisik.
 - **Milestone 6 — Auto Detection dan Parser Registry:** `src/parser/detection.ts` memilih kandidat diagram (`flow`, `system-flow`, `hierarchy`, `concept`, `network-topology`, `generic-outline`) memakai feature scoring yang deterministik; `src/parser/registry.ts` memetakan format input dan pola struktur ke parser yang sesuai. Toolbar menampilkan diagram family beserta alasan singkat dan menyediakan override manual. Kandidat yang berdekatan memakai fallback konservatif `generic-outline` bila tidak ada relasi eksplisit.
 - **Milestone 7 — Layout Engine dan Diagram Renderer:** `GraphDocument` diubah menjadi posisi node lewat layout tree untuk hierarchy `contains` dan Dagre untuk flow/system/network; React Flow merender custom node per tipe, edge berarah dengan label serta gaya explicit/inferred, dan mendukung zoom, pan, fit-to-view, serta drag node.
-- Pipeline graph model, layout, dan renderer sudah tersambung. Kontrol ekspor tetap dinonaktifkan secara eksplisit hingga milestone export siap.
+- **Milestone 8 — Studio UX, Themes, dan Example Templates:** input editor dengan debounce, diagnostics, contoh template, theme switcher, override jenis diagram, reset layout, fit-to-view, dan empty/error states sudah tersedia.
+- **Milestone 9 — SVG/PNG Export dan Clipboard:** toolbar menyediakan Export SVG, Export PNG, dan Copy Image. SVG digenerate dari `GraphDocument` + layout dengan palet tema yang sama seperti canvas; PNG dirasterisasi via canvas; Copy Image memakai `ClipboardItem` dengan fallback unduh PNG bila browser tidak mendukung.
+
+Catatan: ekspor memakai posisi hasil layout otomatis, bukan posisi node yang sedang digeser manual di canvas.
 
 ## Auto detection
 

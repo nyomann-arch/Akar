@@ -6,10 +6,12 @@ import { CanvasPanel } from '../components/canvas/CanvasPanel'
 import { DiagnosticsPanel } from '../components/diagnostics/DiagnosticsPanel'
 import { parseInput } from '../parser/parse'
 import { graphFromParseResult } from '../graph/from-draft'
+import { copyDiagramImage, exportDiagramPng, exportDiagramSvg, type ExportOutcome } from '../export/actions'
 import { STUDIO_EXAMPLES } from '../examples'
 import { useDebouncedValue } from './useDebouncedValue'
 import type { DiagramTheme } from '../theme'
 import type { DiagramType } from '../parser/types'
+import type { GraphDocument } from '../graph/types'
 
 const PREVIEW_DEBOUNCE_MS = 200
 const MAX_INPUT_LENGTH = 20000
@@ -18,6 +20,8 @@ export function App() {
   const [input, setInput] = useState('')
   const [diagramOverride, setDiagramOverride] = useState<DiagramType | null>(null)
   const [diagramTheme, setDiagramTheme] = useState<DiagramTheme>('akar')
+  const [exporting, setExporting] = useState(false)
+  const [exportStatus, setExportStatus] = useState<ExportOutcome | null>(null)
   const debouncedInput = useDebouncedValue(input, PREVIEW_DEBOUNCE_MS)
   const hasInput = debouncedInput.trim().length > 0
   const inputTooLarge = debouncedInput.length > MAX_INPUT_LENGTH
@@ -35,6 +39,24 @@ export function App() {
   const inputError = inputTooLarge
     ? `Input melebihi batas ${MAX_INPUT_LENGTH.toLocaleString('id-ID')} karakter. Coba pendekkan teks atau bagi menjadi beberapa diagram.`
     : undefined
+  const canExport = hasInput && !inputTooLarge && !pending && graph !== null && graph.nodes.length > 0
+
+  const runExport = (action: (document: GraphDocument) => ExportOutcome | Promise<ExportOutcome>) => {
+    if (!graph || exporting) return
+    const document = graph
+    setExporting(true)
+    setExportStatus(null)
+    void Promise.resolve()
+      .then(() => action(document))
+      .then(setExportStatus)
+      .catch((error: unknown) => {
+        setExportStatus({
+          ok: false,
+          message: `Export gagal: ${error instanceof Error ? error.message : String(error)}`,
+        })
+      })
+      .finally(() => setExporting(false))
+  }
 
   const handleLoadExample = (content: string) => {
     if (input.trim().length > 0 && !window.confirm('Ganti isi editor dengan contoh ini?')) return
@@ -56,8 +78,14 @@ export function App() {
           diagram={result.diagram}
           pending={pending}
           theme={diagramTheme}
+          canExport={canExport}
+          exporting={exporting}
+          exportStatus={exportStatus}
           onDiagramTypeChange={(value) => setDiagramOverride(value === 'auto' ? null : value)}
           onThemeChange={setDiagramTheme}
+          onExportSvg={() => runExport((document) => exportDiagramSvg(document, diagramTheme))}
+          onExportPng={() => runExport((document) => exportDiagramPng(document, diagramTheme))}
+          onCopyImage={() => runExport((document) => copyDiagramImage(document, diagramTheme))}
         />
         <div className="studio-workspace">
           <div className="studio-workspace__column">

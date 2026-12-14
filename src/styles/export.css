@@ -48,3 +48,21 @@
   background: var(--color-surface-alt);
   border-color: var(--color-primary);
 }
+
+.export-status {
+  max-width: 260px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.export-status--success {
+  color: var(--status-success);
+}
+
+.export-status--error {
+  color: var(--status-error);
+}
